@@ -88,7 +88,7 @@ $('catalog').onclick=()=>{
   show(head('SCROLL CONTENTS','四幕卷目')+'<div class="cataloggrid">'+scenes.map((s,i)=>'<button data-idx="'+i+'"><img src="'+images[i].src+'" alt=""><span><b class="smallNo">'+s.no+'</b>'+s.title+'</span></button>').join('')+'</div>','catalog');
   body.querySelectorAll('[data-idx]').forEach(b=>b.onclick=()=>go(Number(b.dataset.idx)));
 };
-$('about').onclick=()=>show(head('COLOPHON','创作题记')+'<p>《寻佛西行》取意于初唐莫高窟第 323 窟北壁西侧的《张骞出使西域图》。画工将四个场面排成凹字形，以甘泉宫、送行仪仗、行旅和佛塔讲述西行问佛的传说。</p><p>本卷用青绿山水将四幕横向连缀。山峦、殿宇和城郭由 Seedream 5.5 重新绘制，属于当代艺术演绎。历史上的张骞首次出使，旨在联络大月氏；寻佛缘起来自壁画传说。</p><p><a href="https://www.dha.ac.cn/info/1425/3576.htm" target="_blank" rel="noopener">参阅敦煌研究院《莫高窟第323窟》 ↗</a></p>','about');
+$('about').onclick=()=>show(head('COLOPHON','创作题记')+'<p>《寻佛西行》取意于初唐莫高窟第 323 窟北壁西侧的《张骞出使西域图》。画工将四个场面排成凹字形，以甘泉宫、送行仪仗、行旅和佛塔讲述西行问佛的传说。</p><p>本卷用青绿山水将四幕横向连缀。山峦、殿宇和城郭由 Seedream 5.5 重新绘制，属于当代艺术演绎。历史上的张骞首次出使，旨在联络大月氏；寻佛缘起来自壁画传说。</p><p>配乐《流水》（川派古琴），Charlie Huang 于 2006 年演奏录制。采用完整原录音。<a href="https://commons.wikimedia.org/wiki/File:Liu_Shui.ogg" target="_blank" rel="noopener">录音来源</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></p><p><a href="https://www.dha.ac.cn/info/1425/3576.htm" target="_blank" rel="noopener">参阅敦煌研究院《莫高窟第323窟》 ↗</a></p>','about');
 $('landmark').onclick=()=>{
   const s=scenes[active];
   show(head('卷'+s.no+'　/　画中细读',s.place)+'<img class="detailImg" src="'+images[active].src+'" alt="'+s.title+'画面局部" style="object-position:'+s.focus+'"><p>'+s.detail+'</p>');
@@ -99,23 +99,20 @@ panel.addEventListener('close',()=>document.querySelectorAll('.naventry').forEac
 $('roam').onclick=()=>{if(panel.open)panel.close();setPlay(false);destination=position=0;intro=true;};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{ $('fullscreen').title='当前窗口不支持全屏'; }};
 document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'退出全屏':'全屏观卷';$('fullscreen').title=label;$('fullscreen').setAttribute('aria-label',label);});
-let audio=null,notes=null,note=0;
-function buildAudio(){
-  const ctx=new AudioContext(),master=ctx.createGain();master.gain.value=.19;master.connect(ctx.destination);
-  const windBuffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),samples=windBuffer.getChannelData(0);
-  let last=0;for(let i=0;i<samples.length;i++){last=(last+.035*(Math.random()*2-1))/1.035;samples[i]=last;}
-  const wind=ctx.createBufferSource(),filter=ctx.createBiquadFilter();wind.buffer=windBuffer;wind.loop=true;filter.type='lowpass';filter.frequency.value=620;wind.connect(filter);filter.connect(master);wind.start();
-  function pluck(){
-    const freq=[196,293.66,329.63,246.94,220,392,293.66,220][note++%8];
-    [1,2,3].forEach((harmonic,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=freq*harmonic;
-      const t=ctx.currentTime;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.13/(harmonic*harmonic),t+.035);gain.gain.exponentialRampToValueAtTime(.0001,t+3.8-i*.6);osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+4);});
-  }
-  return {ctx,pluck};
+const bgm=new Audio('assets/liu-shui.ogg');
+bgm.loop=true;
+bgm.volume=.32;
+const soundButton=$('sound');
+function updateMusic(){
+  const label=bgm.paused?'播放古琴《流水》':'暂停古琴《流水》';
+  soundButton.title=label;
+  soundButton.setAttribute('aria-label',label);
+  soundButton.setAttribute('aria-pressed',String(!bgm.paused));
 }
-$('sound').onclick=async()=>{
-  audio??=buildAudio();const on=$('sound').getAttribute('aria-pressed')!=='true';
-  if(on){await audio.ctx.resume();audio.pluck();notes=setInterval(audio.pluck,2850);}else{clearInterval(notes);await audio.ctx.suspend();}
-  $('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'关闭环境声':'开启环境声');$('sound').title=on?'关闭环境声':'开启环境声';
+bgm.onplaying=bgm.onpause=updateMusic;
+soundButton.onclick=async()=>{
+  if(!bgm.paused){bgm.pause();return;}
+  try{await bgm.play();}catch{updateMusic();$('soundLabel').textContent='重试配乐';}
 };
 const dust=$('dust'),ctx=dust.getContext('2d');
 function drawDust(time){
