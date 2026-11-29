@@ -3,7 +3,7 @@ const scenes=[
   {title:'甘泉礼金',no:'壹',en:'THE GOLDEN FIGURES',place:'甘泉宫',poem:'甘泉宫中，两尊金人肃然而立。<br>帝与群臣焚香礼拜，欲知其名。',detail:'壁画以甘泉宫的一问起卷。殿内两尊金人并立，武帝与臣属在殿前行礼。请看重檐下的庭院，这场礼拜为随后持节西行的故事埋下缘起。',x:.66,y:.57,focus:'66% 62%'},
   {title:'持节辞汉',no:'贰',en:'FAREWELL TO THE COURT',place:'送行仪仗',poem:'一节在手，辞别汉廷。<br>曲柄华盖之下，西行自此启程。',detail:'原画里武帝骑马临送，侍从高举曲柄华盖。张骞跪地辞别，身后有人持节牵马。画中的旌节标明使者身份，朱色仪仗将视线从宫门引向山间。',x:.585,y:.57,focus:'57% 56%'},
   {title:'西行山河',no:'叁',en:'THROUGH THE MOUNTAINS',place:'山间使团',poem:'使节越重岭，马蹄过长河。<br>云开一线，山径又向西延伸。',detail:'第三组画面描绘张骞行进途中。沿山径寻找那一列使团，人物与马匹的尺度让山显得更高。河道和云带绕过崖壁，下一段路才在眼前展开。',x:.64,y:.60,focus:'64% 64%'},
-  {title:'大夏问佛',no:'肆',en:'AT THE WESTERN GATES',place:'西域佛塔',poem:'远城浮金塔，二僧候于门。<br>万里所问，至此入画。',detail:'第四组画面以城郭、城内佛塔与门外两位僧人收束全卷。在这则传说中，使者远来问佛。顺着队伍望向城门，朱衣与金塔成为旅程最后的落点。',x:.70,y:.54,focus:'70% 61%'}
+  {title:'大夏问佛',no:'肆',en:'AT THE WESTERN GATES',place:'西域佛塔',poem:'远城浮金塔，二僧候于门。<br>万里所问，至此入画。',detail:'第四组画面以城郭、城内佛塔与门外两位僧人收束全卷。在这则传说中，使者远来问佛。顺着队伍望向城门，朱衣与金塔成为旅程最后的落点。',x:.52,y:.43,focus:'70% 61%'}
 ];
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +25,7 @@ function go(index){
 }
 scenes.forEach((s,i)=>{
   if(i)chapters.append(document.createElement('i'));
-  const b=document.createElement('button');b.className='chapter';b.innerHTML='<span class="number">'+s.no+'</span><span>'+s.title+'</span>';b.onclick=()=>go(i);chapters.append(b);
+  const b=document.createElement('button');b.className='chapter';b.style.setProperty('--thumbnail','url('+images[i].src+')');b.innerHTML='<span class="number">'+s.no+'</span><span>'+s.title+'</span>';b.onclick=()=>go(i);chapters.append(b);
 });
 const nodes=[...chapters.querySelectorAll('button')];
 function updateStory(){
@@ -40,16 +40,16 @@ function updateStory(){
     $('kind').textContent=intro?'初唐':'第'+s.no+'幕';
     $('where').textContent=intro?'莫高窟第 323 窟':'莫高窟 · 北壁故事';
     $('poem').innerHTML=intro?'一卷青绿山河，四幕寻佛传说。<br>循张骞足迹，重游千年前的丝路。':s.poem;
-    $('advance').querySelector('span').textContent=intro?'展开长卷':active===3?'再游此卷':'行至下一幕';
+    $('advance').querySelector('span').textContent='执节入画';
     $('landLabel').textContent=s.place;$('landmark').setAttribute('aria-label','细看'+s.place);
     $('folioNo').textContent='0'+(active+1);
     nodes.forEach((b,i)=>{b.classList.toggle('active',i===active);if(i===active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
   }
   const fade=Math.max(0,Math.min(1,(.49-Math.abs(distance))/.17));
-  caption.style.opacity=1-(1-fade)*.95;
+  caption.style.opacity=fade;
   const mobile=stage.clientWidth<=700;
-  $('landmark').style.left=((mobile?.70:s.x)-distance*1.2)*100+'%';
-  $('landmark').style.top=(mobile?.30:s.y)*100+'%';
+  $('landmark').style.left=((mobile?(active===3?.32:.67):s.x)-distance*1.2)*100+'%';
+  $('landmark').style.top=(mobile?(active===3?.42:.41):s.y)*100+'%';
   $('landmark').style.opacity=fade;
   $('landmark').style.visibility=fade>.35?'visible':'hidden';
 }
@@ -135,7 +135,9 @@ function frame(now){
   if(playing&&!document.hidden)destination+=dt*.046;
   position+=(destination-position)*(reduced?1:1-Math.exp(-dt*(drag?26:9)));
   if(Math.abs(destination-position)<.00005)position=destination;
-  updateStory();paint(position,now/1000,mouse);drawDust(now/1000);
+  tickQuest(now,dt);updateStory();paint(position,now/1000,mouse);drawDust(now/1000);
   requestAnimationFrame(frame);
 }
-updateStory();requestAnimationFrame(frame);
+
+
+

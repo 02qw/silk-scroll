@@ -15,3 +15,29 @@ dialog{padding:0;width:min(710px,90vw);border:1px solid #9b8861;background:#1e2a
 .painted-panel{position:absolute;top:0;bottom:0;width:140%;background-size:cover;background-position:50% 10%;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 #fallback,main{overflow:clip}
 @media(max-width:700px){.painted-panel{background-position:65.5% 60%}}
+/* The painting runs behind the masthead, like an unbroken sheet of mineral colour. */
+body{grid-template-rows:minmax(0,1fr) 104px}
+header{position:absolute;top:0;left:0;right:0;height:86px;background:linear-gradient(#071f24e8,#0c2328a8 74%,transparent);border:0}
+main{grid-row:1}footer{grid-row:2}
+.shade{background:linear-gradient(90deg,#081f28b8,#102a3070 30%,transparent 57%),linear-gradient(0deg,#081c23b3,transparent 23%)}
+.caption{top:53%}.kicker span:first-child{background:#a74331}.heading{margin:14px 0 7px}.heading h1{color:#ffefd1;font-size:clamp(98px,9vw,160px)}
+#advance{background:#a33f2e;border-color:#d99d6d;color:#fff0cf;box-shadow:inset 0 0 0 3px #963b2c,inset 0 0 0 4px #c78c5c;padding:13px 23px}
+#advance:hover{background:#b44e39}
+footer{background:#e9dbba;color:#27342f;border-top:3px double #a88b59;gap:clamp(16px,3vw,58px)}
+.footname small{color:#685b46}.tinyDiamond{background:#975137;box-shadow:inset 0 0 0 2px #e9dbba;border-color:#965238}
+.chapter{color:#565444;gap:9px}.chapter.active,.chapter:hover{color:#873c29}
+.chapter:before{content:"";width:clamp(36px,4.4vw,84px);height:43px;background:var(--thumbnail) 68% 48%/240%;border:1px solid #a08a67;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.chapter .number{position:absolute;top:9px;left:0;background:#334139;border:0;width:15px;height:18px;color:#efddb9;font-size:11px}
+.chapter.active .number{background:#a03f2e}.chapters>i{background:#b4a581;margin:0 10px}#auto{color:#444c40}.playBtn{border-color:#817d69}
+@media(min-width:701px) and (min-height:710px){
+.caption{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto auto auto;align-items:center;column-gap:21px}.kicker{grid-column:1/3;margin-bottom:16px}
+.heading{grid-column:1;grid-row:2/5;position:relative;margin:0;padding-right:12px;border-right:1px solid #dbb97470}
+.heading h1{writing-mode:vertical-rl;height:2.05em;line-height:.98;letter-spacing:.015em;font-size:clamp(95px,7.8vw,140px)}
+.seal{position:absolute;bottom:-11px;right:13px;margin:0}
+.english{grid-column:2;align-self:end;font-size:10px;letter-spacing:.23em}.english i{width:16px}
+.caption p{grid-column:2;align-self:center;font-size:16px;letter-spacing:.04em;line-height:1.95;margin:15px 0}
+#advance{grid-column:2;justify-self:start;align-self:start}
+}
+@media(max-width:1000px){.chapter:before{width:34px}.chapter{gap:5px}footer{gap:12px}.chapters>i{margin:0 6px}}
+@media(max-width:700px){body{grid-template-rows:minmax(0,1fr) 76px}header{height:65px;background:linear-gradient(#071c21ec,#082127aa 74%,transparent)}.caption{top:auto}.heading h1{font-size:clamp(61px,15.5vw,98px)}.shade{background:linear-gradient(0deg,#061e25fc,#0b2429d9 23%,#0d262f72 47%,transparent 68%)}.chapter:before{display:none}.chapter .number{position:static}.chapters>i{margin:-18px 4px 0}#advance{padding:9px 17px}#auto{border-color:#b5a88c}}
+#rider{position:absolute;z-index:1;pointer-events:none;width:clamp(100px,13vw,235px);aspect-ratio:1;background:url('assets/rider.webp') left top/400% 100% no-repeat;filter:drop-shadow(1px 4px 2px #19140f66)}#questHud,#beacon,#leaveQuest{display:none}.inQuest .caption,.inQuest #landmark,.inQuest .hint,.inQuest footer,.inQuest nav,.inQuest .folio{display:none}.inQuest #questHud{grid-row:2;display:flex;align-items:center;gap:2vw;padding:12px 4vw;color:#f3e2bc;background:linear-gradient(115deg,#233b39,#101f24 65%);border-top:2px solid #ae8551}.questMark{font-size:23px;letter-spacing:.12em;color:#eac28a;white-space:nowrap;border-right:1px solid #8a754e;padding-right:2vw}.questMark small{display:block;font:13px var(--serif);margin-top:4px}.questSpeech{flex:1}.questSpeech b{color:#e1b277;font-size:13px;letter-spacing:.16em}.questSpeech p{margin:5px 0;line-height:1.55}.questButtons{display:flex;gap:8px}.questButtons button,#beacon,#leaveQuest{padding:10px 15px;border:1px solid #ba995f;background:#19312ff0;color:#fff1ce}.questButtons button:first-child{background:#91432e}.inQuest #beacon{position:absolute;left:65%;top:51%;z-index:2;border-radius:2px;transform:translateX(-50%)}.inQuest #leaveQuest{display:block;position:absolute;bottom:16px;right:4vw;z-index:2;font-size:13px}.inQuest #rider{width:clamp(145px,18vw,270px)}.inQuest .shade{background:linear-gradient(0deg,#182a2544,transparent 32%)}.riverPath #land{filter:saturate(.88) hue-rotate(5deg)}.ridgePath #land{filter:sepia(.09) saturate(1.14)}@media(max-width:700px){body.inQuest{grid-template-rows:minmax(0,1fr) auto}.inQuest #questHud{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:12px 16px}.questButtons{grid-column:2;flex-wrap:wrap}.questButtons button{padding:7px 10px}.questSpeech p{font-size:14px}.questMark{font-size:18px}body:not(.inQuest) #rider{left:auto!important;right:-30px;top:92%!important;width:102px}.inQuest #leaveQuest{bottom:6px}}
