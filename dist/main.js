@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const images=scenes.map((s,i)=>{const img=new Image();img.src='assets/scene-'+(i+1)+'.webp';return img;});
 const paint=makeLandscape($('land'),$('fallback'),images,reduced);
-const chapters=document.querySelector('.chapters'), caption=document.querySelector('.caption');
+const caption=document.querySelector('.caption');
 const panel=$('panel'), stage=$('stage'), mouse={x:0,y:0};
 let position=0,destination=0,active=0,intro=true,playing=false,displayKey='',drag=null;
 const mod=n=>((n%4)+4)%4;
@@ -23,11 +23,6 @@ function go(index){
   destination=choices.reduce((a,b)=>Math.abs(a-position)<=Math.abs(b-position)?a:b);
   intro=false;setPlay(false);if(panel.open)panel.close();
 }
-scenes.forEach((s,i)=>{
-  if(i)chapters.append(document.createElement('i'));
-  const b=document.createElement('button');b.className='chapter';b.style.setProperty('--thumbnail','url('+images[i].src+')');b.innerHTML='<span class="number">'+s.no+'</span><span>'+s.title+'</span>';b.onclick=()=>go(i);chapters.append(b);
-});
-const nodes=[...chapters.querySelectorAll('button')];
 function updateStory(){
   const nearest=Math.floor(position+.5);active=mod(nearest);
   const distance=position-nearest;
@@ -43,7 +38,6 @@ function updateStory(){
     $('advance').querySelector('span').textContent='执节入画';
     $('landLabel').textContent=s.place;$('landmark').setAttribute('aria-label','细看'+s.place);
     $('folioNo').textContent='0'+(active+1);
-    nodes.forEach((b,i)=>{b.classList.toggle('active',i===active);if(i===active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
   }
   const fade=Math.max(0,Math.min(1,(.49-Math.abs(distance))/.17));
   caption.style.opacity=fade;
