@@ -34,7 +34,7 @@ function updateStory(){
     $('english').textContent=intro?'THE WESTWARD QUEST':s.en;
     $('kind').textContent=intro?'初唐':'第'+s.no+'幕';
     $('where').textContent=intro?'莫高窟第 323 窟':'莫高窟 · 北壁故事';
-    $('poem').innerHTML=intro?'一卷青绿山河，四幕寻佛传说。<br>循张骞足迹，重游千年前的丝路。':s.poem;
+    $('poem').innerHTML=intro?'带一幅留白的窄绢，随张骞西行。<br>归来时，为这面壁画写下展签。':s.poem;
     $('advance').querySelector('span').textContent='执节入画';
     $('landLabel').textContent=s.place;$('landmark').setAttribute('aria-label','细看'+s.place);
     $('folioNo').textContent='0'+(active+1);
@@ -126,7 +126,7 @@ function frame(now){
   if(playing&&!document.hidden)destination+=dt*.046;
   position+=(destination-position)*(reduced?1:1-Math.exp(-dt*(drag?26:9)));
   if(Math.abs(destination-position)<.00005)position=destination;
-  tickQuest(now,dt);updateStory();paint(position,now/1000,mouse);drawDust(now/1000);
+  if(reel){projectCut(now);}else{tickQuest(now,dt);updateStory();paint(position,now/1000,mouse);drawDust(now/1000);}
   requestAnimationFrame(frame);
 }
 
