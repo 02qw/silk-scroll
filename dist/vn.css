@@ -650,3 +650,61 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 #silkHud{z-index:5}
 #archive .arcItem.locked .cap{color:#8b7a58}
 #archive .arcItem.locked .cap small{color:#7c6d51}
+
+/* ── 频闪修复：遮罩不实时模糊画布；卡片图片先解码再淡入 ───── */
+.overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#chapterCard{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.relicOverlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:radial-gradient(ellipse at 50% 42%,rgba(8,14,13,.86),rgba(3,7,6,.97))}
+body.modal #grain{opacity:.03}
+.relicCard{animation:none!important}
+.relicMedia img{animation:none!important;clip-path:none!important;filter:none!important;
+  opacity:0;transition:opacity .45s ease}
+.relicSheen{display:none!important}
+.relicText{animation:relicTextIn .45s ease both}
+@keyframes relicTextIn{from{opacity:0;transform:translateY(8px)}}
+
+/* ── 热点：静止不可见，hover 才有微光与角标 ───────────── */
+.hotspot{
+  width:132px;height:132px;margin:-66px 0 0 -66px;padding:0;border:0;background:none;
+  border-radius:50%;pointer-events:auto;cursor:zoom-in;overflow:visible;
+  animation:none!important;transform-origin:50% 50%;
+}
+.hotspot .ring,.hotspot .dot{display:none!important}
+.hotspot .halo{
+  position:absolute;inset:24px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(242,214,160,.22),rgba(242,214,160,.06) 56%,transparent 72%);
+  filter:blur(10px);opacity:0;transition:opacity .35s ease;
+}
+.hotspot .corners{
+  position:absolute;inset:40px;pointer-events:none;opacity:0;transition:opacity .3s ease;
+}
+.hotspot .corners i{position:absolute;width:12px;height:12px;border:1px solid rgba(242,216,164,.85)}
+.hotspot .corners i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.hotspot .corners i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.hotspot .corners i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.hotspot .corners i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.hotspot .lbl{
+  left:50%;bottom:calc(50% + 38px);transform:translate(-50%,4px);
+  font-size:11.5px;letter-spacing:.2em;padding:5px 11px;opacity:0;
+  transition:opacity .25s ease,transform .25s ease;
+}
+.hotspot:hover .halo,.hotspot:focus-visible .halo{opacity:.85}
+.hotspot:hover .corners,.hotspot:focus-visible .corners{opacity:1}
+.hotspot:hover .lbl,.hotspot:focus-visible .lbl{opacity:1;transform:translate(-50%,0)}
+.hotspot:focus-visible{outline:0}
+@media (hover:none){
+  .hotspot .halo{opacity:.075;filter:blur(14px)}
+  .hotspot .corners{display:none}
+  .hotspot .lbl{display:none}
+}
+
+/* 热点光晕强度：桌面 hover 可见，移动端极淡常驻 */
+.hotspot .halo{background:radial-gradient(circle,rgba(242,214,160,.30),rgba(242,214,160,.08) 54%,transparent 72%)}
+.hotspot:hover .halo,.hotspot:focus-visible .halo{opacity:.9}
+@media (hover:none){.hotspot .halo{opacity:.145}}
+@media (hover:none){.hotspot .halo{opacity:.32}}
+.hotspot .halo{background:radial-gradient(circle,rgba(244,220,170,.55),rgba(244,220,170,.11) 54%,transparent 72%)}
+@media (hover:none){.hotspot .halo{opacity:.38}}
+.hotspot .halo{filter:blur(5px)}
+@media (hover:none){.hotspot .halo{opacity:.5;filter:blur(4px)}}

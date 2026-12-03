@@ -548,13 +548,6 @@ export function createRenderer(canvas) {
     },
     render(dt) {
       state.time += dt;
-      const q = state.quality;
-      q.avg = q.avg * 0.94 + dt * 1000 * 0.06;
-      q.cooldown -= dt;
-      if (q.cooldown <= 0) {
-        if (q.avg > 46 && q.scale > 0.45) { q.scale = Math.max(0.45, q.scale - 0.09); q.cooldown = 1.6; }
-        else if (q.avg < 21 && q.scale < 0.74) { q.scale = Math.min(0.74, q.scale + 0.04); q.cooldown = 2.2; }
-      }
       resize();
       updateCamera();
       if (state.transition.active) {

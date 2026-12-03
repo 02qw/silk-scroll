@@ -50,6 +50,31 @@ export const KNOWLEDGE = {
     body: '张骞带回的不只是盟约失败的回复，还有西域诸国的位置、物产、道路与风俗。《史记》说他「凿空」——把原本不通的地方凿开。此后汉使往来，丝绸之路渐渐成形。一次失败的外交，成了一条路的开端。',
     source: '《史记·大宛列传》'
   },
+  kcaisson: {
+    no: '09', title: '覆斗顶与藻井', tag: '窟顶 · 天穹',
+    body: '第323窟是覆斗顶：四壁向上收成方形藻井。藻井中心画莲花，层层叠涩向外展开，纹样越靠近中心越精细。它不只是装饰——把光与视线收拢到窟顶，是石窟“从人间走向天穹”的空间语法。',
+    source: '敦煌研究院《莫高窟第323窟》'
+  },
+  ksutra: {
+    no: '10', title: '经变画怎么读', tag: '图像 · 叙事',
+    body: '经变画先看中央的说法会：佛在中间，弟子、菩萨、天王分列；再看两侧与下方的楼阁、伎乐和故事。画面不是按时间顺序排，而是按“主次”排——中心是经，四周是经的展开。',
+    source: '《敦煌石窟全集》'
+  },
+  kdonor: {
+    no: '11', title: '供养人与题记', tag: '功德 · 人名',
+    body: '供养人把自己画在佛脚边，旁边写“某某一心供养”。这些题记留下了官职、家族、性别与年代，是断代和还原洞窟营建史的关键证据。壁画里最不起眼的一排小人，往往比佛像更“真实”。',
+    source: '敦煌研究院 · 供养人题记'
+  },
+  klibrary: {
+    no: '12', title: '藏经洞与敦煌遗书', tag: '第17窟 · 1900',
+    body: '1900年藏经洞被发现，五万余件4—11世纪的写本、绢画与文书重见天日；此后文献散落英、法、俄、日等地。敦煌遗书让中古中国的语言、契约、乐谱、星图、俗文学一起浮出水面。',
+    source: '敦煌研究院 · 敦煌遗书'
+  },
+  kpigment: {
+    no: '13', title: '石青、石绿与变色', tag: '矿物颜料 · 时间',
+    body: '石青、石绿来自蓝铜矿与孔雀石，朱砂来自辰砂，白粉是铅白或高岭土。铅丹氧化会发黑，石绿会褪成灰绿，金箔会剥落。今天看到的壁画颜色，已经过一千多年的化学变化。',
+    source: '敦煌研究院 · 壁画颜料分析'
+  },
   kdunhuang: {
     no: '08', title: '敦煌', tag: '华戎所交，一都会也',
     body: '「敦，大也；煌，盛也。」敦煌在河西走廊西端，是丝路咽喉。前秦建元二年（366），乐僔和尚在鸣沙山东麓开凿第一个洞窟。此后千年，莫高窟留下七百余个洞窟、四万五千平方米壁画。第323窟是其中一格。',
@@ -61,6 +86,7 @@ export const KNOWLEDGE = {
 export const SCENES = {
   dark: { bg: null, cam: 'wide' },
   cave: { bg: 'bg-cave', cam: 'cave', ink: 0 },
+  caveWide: { bg: 'bg-cave-wide', cam: 'caveWide' },
   mural: { bg: 'bg-mural', cam: 'mural' },
   beacon: { bg: 'bg-beacon', cam: 'beacon' },
   village: { bg: 'bg-village', cam: 'village' },
@@ -84,6 +110,7 @@ export const SCENES = {
 export const CAMS = {
   wide: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, fov: 38, dur: 2.4 },
   cave: { x: 0.02, y: -0.02, z: 0, yaw: 0.01, pitch: 0.0, roll: 0.006, fov: 44, dur: 6 },
+  caveWide: { x: 0, y: 0.01, z: -0.02, yaw: 0, pitch: 0.03, roll: 0, fov: 52, dur: 8 },
   mural: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, fov: 38, dur: 5 },
   beacon: { x: 0.04, y: 0.02, z: -0.05, yaw: -0.02, pitch: 0.02, roll: 0.004, fov: 46, dur: 7 },
   village: { x: -0.03, y: -0.02, z: -0.12, yaw: 0.02, pitch: -0.12, roll: -0.004, fov: 42, dur: 8 },
@@ -117,6 +144,10 @@ export const CHAPTERS = [
       { narration: '洞窟里很干，颜料的味道像旧纸。展签草稿在我口袋里，导师用红笔划掉了两个字。' },
       { card: true, kicker: '展签草稿', title: '西汉，张骞奉命到西域寻佛。', note: '导师红笔：证据？' },
       { narration: '我抬起头。四组画面在光里铺开，像一条被折叠起来的路。' },
+      { scene: 'caveWide', cam: 'caveWide', trans: 'silk', narration: '洞窟不大。覆斗顶，西壁一龛彩塑，南北两壁满画。' },
+      { knowledge: 'kcaisson', narration: '抬头是藻井：莲花在中心，火焰纹一圈圈收拢。' },
+      { knowledge: 'ksutra', narration: '南北壁的经变画，把经文铺成了楼阁、说法会和伎乐。' },
+      { knowledge: 'kdonor', narration: '墙根一排供养人，比神佛小，却把自己的名字留在了旁边。' },
       { scene: 'mural', cam: 'mural', trans: 'silk', knowledge: 'k323', narration: '甘泉宫。送行。行旅。佛塔。四格，一条路。' },
       { narration: '「寻佛」两个字，是壁画说的。「出使」两个字，是史书说的。它们为什么会长在同一面墙上？' },
       { narration: '我伸手，想把那行红字擦掉。' },
@@ -540,9 +571,11 @@ export const CHAPTERS = [
   {
     id: 'finale', no: '终', title: '留一行空白', sub: '展签怎么写', pov: '你',
     beats: [
-      { scene: 'cave', cam: 'cave', trans: 'silk', narration: '手电的光晃了一下。我又站在北壁前。' },
+      { scene: 'caveWide', cam: 'caveWide', trans: 'silk', narration: '手电的光晃了一下。我又站在洞窟里。' },
       { narration: '像只过了一分钟。又像过了一千三百年。' },
       { narration: '展签草稿还在口袋里。红笔划掉的那两个字，还在。' },
+      { knowledge: 'klibrary', narration: '左手边那扇低矮的小门，是藏经洞。' },
+      { knowledge: 'kpigment', narration: '灯光扫过壁面，石青还亮着，铅丹已经发黑。' },
       { scene: 'desk', cam: 'desk', trans: 'fade', narration: '我坐回案前，重新摊开那张纸。' },
       { knowledge: 'kdunhuang', narration: '窗外是敦煌的夜。鸣沙山那边，一点灯都没有。' },
       { finalLabel: true },

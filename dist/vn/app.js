@@ -113,6 +113,11 @@ function setScenery(def, key, mode = 'ink') {
 
 function applyCamera(preset, { instant = false, wide = false } = {}) {
   const p = { ...CAMS[preset] };
+  if (mobile()) {
+    const wide = ['caveWide', 'mural', 'court', 'courtMap', 'beacon', 'daxia', 'farewell'].includes(preset);
+    p.fov = Math.min(78, p.fov + (wide ? 20 : 8));
+    p.z += wide ? 0.85 : 0.14;
+  }
   if (instant) { renderer.jumpCamera(p); return; }
   if (wide) {
     renderer.jumpCamera({ ...p, z: p.z + 0.1, fov: p.fov + 3, x: p.x * 0.5, y: p.y * 0.5 });
@@ -213,7 +218,7 @@ function toast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 function renderCodex(expand = null) {
-  const keys = Object.keys(KNOWLEDGE);
+  const keys = Object.keys(KNOWLEDGE).sort((a, b) => String(KNOWLEDGE[a].no).localeCompare(String(KNOWLEDGE[b].no)));
   const list = $('#codexList');
   list.innerHTML = keys.map(key => {
     const k = KNOWLEDGE[key];
@@ -272,7 +277,7 @@ function updateMissionTag() {
 }
 function showEnd() {
   state.ended = true;
-  playMusic('guqin');
+  playMusic('desert');
   $('#endK').textContent = state.knowledge.size;
   $('#endR').textContent = recordLabels().length;
   openOv($('#endScreen'));
@@ -300,8 +305,8 @@ function refreshHotspots() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'hotspot';
-    btn.setAttribute('aria-label', `查看${card.title}`);
-    btn.innerHTML = `<span class="ring"></span><span class="dot"></span><span class="lbl">${h.label || card.title}</span>`;
+    btn.setAttribute('aria-label', `细看${card.title}`);
+    btn.innerHTML = `<span class="halo"></span><span class="corners"><i></i><i></i><i></i><i></i></span><span class="lbl">${h.label || card.title}</span>`;
     btn.onclick = () => openRelic(h.card);
     host.append(btn);
     state.hotspots.push({ ...h, el: btn });
@@ -312,10 +317,27 @@ function updateHotspots() {
   if (!renderer) return;
   for (const h of state.hotspots || []) {
     const p = renderer.project(h.layer, h.u, h.v);
-    if (!p || !p.on) { h.el.style.display = 'none'; continue; }
-    h.el.style.display = '';
+    if (!p || !p.on) { h.el.style.visibility = 'hidden'; continue; }
+    h.el.style.visibility = '';
     h.el.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.scale})`;
   }
+}
+const decodedCards = new Set();
+let relicToken = 0;
+function setRelicImage(src) {
+  const img = $('#relicImg');
+  const token = ++relicToken;
+  img.style.opacity = '0';
+  const show = () => {
+    if (token !== relicToken) return;
+    img.src = src;
+    requestAnimationFrame(() => { img.style.opacity = '1'; });
+  };
+  if (decodedCards.has(src)) { show(); return; }
+  const pre = new Image();
+  pre.onload = () => { decodedCards.add(src); show(); };
+  pre.onerror = show;
+  pre.src = src;
 }
 function openRelic(key) {
   const c = CARDS[key];
@@ -325,7 +347,7 @@ function openRelic(key) {
   state.collected.add(key);
   updateArchiveCount();
   save();
-  $('#relicImg').src = `assets/vn/${c.img}.webp`;
+  setRelicImage(`assets/vn/${c.img}.webp`);
   $('#relicImg').alt = c.title;
   $('#relicNo').textContent = c.no;
   $('#relicTag').innerHTML = `${c.kind} <i>·</i> ${c.tag}`;
@@ -582,16 +604,19 @@ function advance() {
 
 // ── 声音 ──────────────────────────────────────────────
 const MUSIC_DEF = {
-  guqin: { src: 'assets/liu-shui.ogg', vol: .24 },
-  war: { src: 'assets/audio/war.ogg', vol: .15 },
+  ritual: { src: 'assets/audio/ritual.ogg', vol: .16 },
+  nomads: { src: 'assets/audio/nomads.mp3', vol: .17 },
+  desert: { src: 'assets/audio/desert.mp3', vol: .16 },
   caravan: { src: 'assets/audio/caravan.ogg', vol: .18 },
-  meditation: { src: 'assets/audio/meditation.ogg', vol: .15 }
+  meditation: { src: 'assets/audio/meditation.ogg', vol: .15 },
+  solemn: { src: 'assets/audio/solemn.ogg', vol: .16 }
 };
 const MUSIC_SCENE = {
-  cave: 'meditation', mural: 'guqin', beacon: 'war', village: 'war', court: 'guqin',
-  courtMap: 'guqin', ganquan: 'guqin', ganquanHall: 'guqin', farewell: 'guqin',
-  pass: 'war', mountain: 'caravan', ferry: 'caravan', camp: 'caravan',
-  daxia: 'caravan', stupa: 'meditation', return: 'guqin', desk: 'meditation', silk: 'guqin'
+  cave: 'meditation', caveWide: 'meditation', mural: 'meditation',
+  beacon: 'solemn', village: 'solemn', court: 'ritual', courtMap: 'ritual',
+  ganquan: 'ritual', ganquanHall: 'ritual', farewell: 'nomads',
+  pass: 'nomads', mountain: 'nomads', ferry: 'nomads', camp: 'caravan',
+  daxia: 'desert', stupa: 'meditation', return: 'desert', desk: 'meditation', silk: 'meditation'
 };
 const musicEls = new Map();
 const musicFades = new Map();
@@ -639,7 +664,7 @@ function playMusic(name) {
   }
 }
 function startAudio() {
-  playMusic(MUSIC_SCENE[state.sceneId] || 'guqin');
+  playMusic(MUSIC_SCENE[state.sceneId] || 'desert');
   initAmb();
 }
 function noiseBuffer(ctx, kind) {
@@ -764,10 +789,12 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000);
   last = now;
   state.frames = (state.frames || 0) + 1;
-  if (renderer) renderer.render(dt);
-  updateHotspots();
+  const modal = opens();
+  if (renderer && !modal) renderer.render(dt);
+  if (!modal) updateHotspots();
   const hs = $('#hotspots');
-  if (hs) hs.classList.toggle('is-hidden', !state.started || state.ended || opens());
+  if (hs) hs.classList.toggle('is-hidden', !state.started || state.ended || modal);
+  document.body.classList.toggle('modal', modal);
   if (state.typing && !opens()) {
     while (state.typing && now >= state.nextAt && state.shown < state.full.length) {
       const ch = state.full[state.shown];
@@ -894,6 +921,6 @@ async function boot() {
   updateTop();
 }
 
-window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS, audio: () => ({ current: currentMusic, loaded: [...musicEls.keys()] }) };
+window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS, CARDS, openRelic, audio: () => ({ current: currentMusic, loaded: [...musicEls.keys()] }) };
 
 boot();

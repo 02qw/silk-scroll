@@ -2,7 +2,7 @@
 
 多视角动画视觉小说。以莫高窟第323窟北壁《张骞出使西域图》为引，七幕：洞窟（现在）→ 烽火长安 → 甘泉宫 → 持节出关 → 大夏无盟 → 城门问佛 → 展签。
 
-主角是**壁画修复专业**的学生，在洞窟里校对展签时触壁入画。全程场景里散落着可点击的**光点**：烽燧、木马、冕冠、舆图、金人、汉节、佛塔、佛像、人物……点开是生图 + 着色器动效的文物档案，收录进度可在「图录」里查看（23 条）。
+主角是**壁画修复专业**的学生，在洞窟里校对展签时触壁入画。全程场景里散落着可点击的**光点**：烽燧、木马、冕冠、舆图、金人、汉节、佛塔、佛像、人物……场景里的可点区域平时完全隐形，鼠标移上去才浮起一层极淡的暖光和四角金线；点开是生图 + 着色器动效的文物档案，收录进度在「图录」里查看（31 条：汉代文物 16、敦煌石窟 8、人物 7）。
 
 - **在线形态**：`dist/` 纯静态站点，直接由 GitHub Pages / 任意静态服务器托管。
 - **画面**：Doubao-Seedream-5.5 生成的场景与立绘，经 WebGL2 重新编排成 2.5D 多层视差、体积光、浮尘与墨染 / 绢卷 / 壁画裂 / 金扫转场。
@@ -14,6 +14,7 @@
 ![持节出关](docs/screens/02-farewell.jpg)
 ![选择](docs/screens/03-choice.jpg)
 ![终章北壁](docs/screens/04-finale.jpg)
+![洞窟全景](docs/screens/09-cavewide.jpg)
 ![文物档案](docs/screens/05-relic.jpg)
 ![场景热点](docs/screens/06-hotspot.jpg)
 ![图录](docs/screens/07-archive.jpg)
@@ -38,12 +39,12 @@ dist/
   vn/
     engine.js         WebGL2 渲染器：多层平面透视相机、转场、颗粒、体积光
     story.js          剧本数据：场景 / 镜头 / 对白 / 选择 / 知识
-    hotspots.js       23 条文物与人物档案 + 各场景热点坐标
+    hotspots.js       31 条文物/石窟/人物档案 + 各场景热点坐标
     app.js            流程控制、打字机、选项、终章落笔、热点/图录、存档、音乐与环境声
   assets/
     vn/*.webp         场景 / 立绘 / 材质（Seedream 5.5 生成）
-    liu-shui.ogg      古琴《流水》（CC BY-SA 3.0）
-    audio/            Caravan(CC0) / The Battle of Atheria(CC BY 3.0) / Egyptian meditation(CC0)
+    audio/            Ritual / Nomads / The Desert of Dreams / Solemn War Music（CC BY 3.0）
+                      Caravan / Egyptian meditation（CC0）
 tools/
   prompts.mjs         生图镜头清单与视觉圣经
   gen-assets.mjs      生图管线（并发 / 重试 / 断点续跑）
@@ -70,8 +71,8 @@ python tools/build-assets.py --sheet  # 转 webp 并出审阅图
 
 - 点击 / 空格 / 回车 / →：推进对白（打字中则先显示全句）
 - 选项：点击选择；不同选择写入「绢」的记录，影响终章展签
-- 右上：卷目、图录（23 条，点场景光点解锁）、敦煌小识（8 条）、声音
-- 场景光点：点击文物/人物，查看档案卡；关闭后剧情原位继续
+- 右上：卷目、图录（31 条）、敦煌小识（13 条）、声音
+- 细看：把鼠标停在画面可点区域，浮起微光后点击；关闭档案后剧情原位继续
 - Esc：关闭抽屉 / 卷目 / 题记
 - 自动存档：每句对白写入 `localStorage`，标题页可「继续上次」
 
