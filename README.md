@@ -6,6 +6,13 @@
 - **画面**：Doubao-Seedream-5.5 生成的场景与立绘，经 WebGL2 重新编排成 2.5D 多层视差、体积光、浮尘与墨染 / 绢卷 / 壁画裂 / 金扫转场。
 - **剧本**：`剧本/寻佛西行-v2-多视角剧本.md`（v1 留作档案）。
 
+## 预览
+
+![标题](docs/screens/01-title.jpg)
+![持节出关](docs/screens/02-farewell.jpg)
+![选择](docs/screens/03-choice.jpg)
+![终章北壁](docs/screens/04-finale.jpg)
+
 ## 本地运行
 
 ```bash
