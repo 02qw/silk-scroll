@@ -20,12 +20,14 @@
     <div id="missionTag" class="is-hidden" title="找到大月氏，说动他们与汉夹击匈奴"><span>使命</span><b>联络大月氏</b></div>
     <div id="povTag"><i></i><span id="povName">视角 · 你</span></div>
     <button id="menuBtnTop" class="iconBtn" type="button">卷目</button>
+    <button id="archiveBtn" class="iconBtn" type="button">图录 <em id="archiveCount">0/23</em></button>
     <button id="codexBtn" class="iconBtn" type="button">敦煌小识 <em id="codexCount">0/8</em></button>
     <button id="soundBtn" class="iconBtn" type="button" aria-pressed="true" title="声音">声</button>
   </div>
 </header>
 
 <div id="stageUI">
+  <div id="hotspots" aria-label="可点击的文物与人物"></div>
   <div id="dialogue" class="is-hidden" aria-live="polite">
     <div class="dHead"><span id="speakerName"></span><span id="speakerRole"></span></div>
     <p id="line"></p>
@@ -79,15 +81,41 @@
 <!-- 终章校签 -->
 <div id="labelPanel" class="overlay is-hidden">
   <div class="labelInner">
-    <div class="mKicker">校订展签 · 两项</div>
-    <h2>这行字，出处在哪里？</h2>
-    <div id="labelQuestions"></div>
-    <div id="labelResult" class="labelResult is-hidden">
+    <div class="mKicker">展签 · 落笔</div>
+    <h2>留一行空白</h2>
+    <div id="labelResult" class="labelResult">
       <div class="labelPaper" id="labelPaper"></div>
       <button class="inkBtn" id="labelNext" type="button">把展签放回原位</button>
     </div>
   </div>
 </div>
+
+<!-- 文物详情卡 -->
+<div id="relicPanel" class="overlay relicOverlay is-hidden">
+  <article class="relicCard" id="relicCard">
+    <div class="relicMedia">
+      <img id="relicImg" alt="">
+      <span class="relicNo" id="relicNo"></span>
+      <div class="relicSheen"></div>
+    </div>
+    <div class="relicText">
+      <div class="relicTag" id="relicTag"></div>
+      <h2 id="relicTitle"></h2>
+      <p id="relicBody"></p>
+      <div class="relicSource" id="relicSource"></div>
+      <div class="relicFoot">
+        <span id="relicStatus"></span>
+        <button class="inkBtn" id="relicClose" type="button">合上</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<!-- 图录抽屉 -->
+<aside id="archive" class="drawer archive" aria-label="图录">
+  <div class="drawerHead"><span>图录</span><b id="archiveProgress">0 / 23</b><button id="archiveClose" type="button">关闭</button></div>
+  <div id="archiveGrid" class="archiveGrid"></div>
+</aside>
 
 <!-- 知识抽屉 -->
 <aside id="codex" class="drawer" aria-label="敦煌小识">
@@ -102,7 +130,8 @@
     <h2>关于这卷画</h2>
     <p>《寻佛西行》取意于初唐莫高窟第323窟北壁西侧的《张骞出使西域图》。原作把四个场面排成凹字形：甘泉宫礼拜、长安送行、山间行旅、城外佛塔。</p>
     <p>本作把壁画里的「寻佛」与《史记》里的「出使」并置成两条线：一条是传说，一条是使命。四幕之间的人物——掌灯人阿禾、执节郎韩寄、向导石三、老僧昙摩——是本作的虚构；张骞、汉武帝、大月氏西迁、汉节与凿空，出自史书记载。</p>
-    <p>画面由 Doubao-Seedream-5.5 生成，再以 WebGL 多层视差、体积光与墨染/绢卷转场重新编排。配乐《流水》（川派古琴，Charlie Huang 演奏，CC BY-SA 3.0）。</p>
+    <p>画面由 Doubao-Seedream-5.5 生成，再以 WebGL 多层视差、体积光与墨染/绢卷转场重新编排。场景中的光点可点开，是一页页文物与人物档案。</p>
+    <p>配乐与环境声：《流水》（川派古琴，Charlie Huang 演奏，CC BY-SA 3.0）；《Caravan》（CC0）、《The Battle of Atheria》（CC BY 3.0）、《Egyptian meditation music》（CC0），来自 OpenGameArt.org；风声、火声、水声为程序化合成。</p>
     <div class="src"><a href="https://www.dha.ac.cn/info/1425/3576.htm" target="_blank" rel="noopener">敦煌研究院《莫高窟第323窟》 ↗</a><a href="https://ctext.org/shiji/da-wan-lie-zhuan/zhs" target="_blank" rel="noopener">《史记·大宛列传》 ↗</a></div>
     <button class="inkBtn" id="aboutClose" type="button">合上</button>
   </div>

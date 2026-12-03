@@ -369,6 +369,7 @@ export function createRenderer(canvas) {
         h = halfH * 2 * (layer.scale ?? 0.8);
         w = h * texAspect;
       }
+      layer._geom = { cx: layer.cx ?? 0, cy: layer.cy ?? 0, z, w, h };
       out.push({
         tex: rec.tex,
         cx: layer.cx ?? 0,
@@ -508,6 +509,38 @@ export function createRenderer(canvas) {
       if (layer) layer.alpha = alpha;
     },
     setOpts(opts) { Object.assign(state.opts, opts); },
+    project(ref, u, v) {
+      const cam = state.lastCam;
+      let layer = null;
+      if (ref && typeof ref === 'object') layer = ref;
+      else if (ref === 'bg') layer = state.scene.find(l => l.fit === 'cover');
+      else if (ref === 'char') layer = state.scene.find(l => typeof l.id === 'string' && l.id.indexOf('char-') === 0);
+      else layer = state.scene.find(l => l.id === ref);
+      const g = layer && layer._geom;
+      if (!g || !cam) return null;
+      const px = g.cx + (u - 0.5) * g.w;
+      const py = g.cy + (0.5 - v) * g.h;
+      const pz = g.z;
+      let dx = px - cam.x, dy = py - cam.y, dz = pz - cam.z;
+      const rz = -cam.roll, ry = -cam.yaw, rx = -cam.pitch;
+      let c = Math.cos(rz), n = Math.sin(rz);
+      let tx = c * dx - n * dy; dy = n * dx + c * dy; dx = tx;
+      c = Math.cos(ry); n = Math.sin(ry);
+      tx = c * dx + n * dz; dz = -n * dx + c * dz; dx = tx;
+      c = Math.cos(rx); n = Math.sin(rx);
+      const ty = c * dy - n * dz; dz = n * dy + c * dz; dy = ty;
+      if (dz >= -0.0001) return null;
+      const th = Math.tan((cam.fov * Math.PI) / 360);
+      const nx = (dx / -dz) / (th * state.aspect);
+      const ny = (dy / -dz) / th;
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      return {
+        x: (nx * 0.5 + 0.5) * W,
+        y: (0.5 - ny * 0.5) * H,
+        scale: Math.max(0.86, Math.min(1.22, 2.8 / -dz)),
+        on: nx > -1.15 && nx < 1.15 && ny > -1.15 && ny < 1.15
+      };
+    },
     setMood(m) { if (m) state.mood = m; },
     pointer(nx, ny) {
       state.dmouse.x += (nx - state.dmouse.x) * 0.05;
@@ -539,6 +572,7 @@ export function createRenderer(canvas) {
         yaw: state.camera.yaw + state.dmouse.x * 0.008 + Math.sin(idle * 0.11) * 0.0012,
         pitch: state.camera.pitch + state.dmouse.y * 0.006
       };
+      state.lastCam = cam;
       renderTo(targetA, state.scene, cam);
       composite();
     }

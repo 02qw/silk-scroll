@@ -464,3 +464,187 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 @media (max-width:720px){
   #missionTag{display:none}
 }
+
+/* ── 可点击热点 ─────────────────────────────────────── */
+#hotspots{position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden;transition:opacity .4s}
+#hotspots.is-hidden{display:none}
+.hotspot{
+  position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;
+  padding:0;border:0;background:none;border-radius:50%;pointer-events:auto;
+  transform-origin:50% 50%;animation:hsIn .6s backwards;cursor:pointer;
+}
+@keyframes hsIn{from{opacity:0;transform:scale(.6)}}
+.hotspot .ring{
+  position:absolute;inset:5px;border-radius:50%;
+  border:1px solid rgba(226,196,137,.55);
+  box-shadow:0 0 16px rgba(201,162,92,.22),inset 0 0 12px rgba(201,162,92,.16);
+  animation:hsPulse 3s ease-in-out infinite;
+}
+.hotspot .ring::before{
+  content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:1px dashed rgba(226,196,137,.34);
+  animation:spin 14s linear infinite;
+}
+.hotspot .ring::after{
+  content:"";position:absolute;inset:6px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,196,137,.28),transparent 65%);
+}
+.hotspot .dot{
+  position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;
+  background:var(--gold-soft);transform:rotate(45deg);
+  box-shadow:0 0 10px rgba(240,210,150,.95);transition:.25s;
+}
+.hotspot .lbl{
+  position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);
+  white-space:nowrap;font-size:11px;letter-spacing:.22em;color:#f2e7cf;
+  background:rgba(9,16,14,.86);border:1px solid rgba(201,162,92,.5);
+  padding:5px 11px;border-radius:2px;opacity:0;transition:.25s;pointer-events:none;
+  backdrop-filter:blur(5px);box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.hotspot:hover .lbl,.hotspot:focus-visible .lbl{opacity:1;transform:translate(-50%,0)}
+.hotspot:hover .ring{transform:scale(1.14);border-color:rgba(240,214,160,.95);box-shadow:0 0 26px rgba(201,162,92,.5)}
+.hotspot:hover .dot{background:#fff3d6;box-shadow:0 0 16px rgba(255,240,200,1)}
+.hotspot:focus-visible{outline:1px solid rgba(226,196,137,.8);outline-offset:6px}
+@keyframes hsPulse{0%,100%{opacity:.62}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── 文物详情卡 ─────────────────────────────────────── */
+.relicOverlay{
+  background:radial-gradient(ellipse at 50% 42%,rgba(10,18,16,.55),rgba(3,7,6,.94));
+  backdrop-filter:blur(10px);perspective:1600px;z-index:65;
+}
+.relicCard{
+  position:relative;display:grid;grid-template-columns:1.06fr .94fr;
+  width:min(1140px,94vw);max-height:88vh;overflow:hidden;
+  background:linear-gradient(180deg,#10201d,#0a1412);
+  border:1px solid rgba(201,162,92,.42);
+  box-shadow:0 50px 120px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,246,220,.06);
+  transform-style:preserve-3d;will-change:transform;
+  transition:transform .18s ease-out;
+}
+.relicCard::before,.relicCard::after{
+  content:"";position:absolute;width:26px;height:26px;pointer-events:none;z-index:3;
+  border:1px solid rgba(201,162,92,.75);
+}
+.relicCard::before{left:10px;top:10px;border-right:0;border-bottom:0}
+.relicCard::after{right:10px;bottom:10px;border-left:0;border-top:0}
+.relicMedia{position:relative;min-height:420px;overflow:hidden;background:#070c0b}
+.relicMedia img{width:100%;height:100%;object-fit:cover;display:block;transform:translateZ(34px) scale(1.04);filter:saturate(1.02)}
+.relicMedia::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 60%,rgba(10,20,18,.92) 100%),linear-gradient(0deg,rgba(6,10,9,.55),transparent 45%);
+}
+.relicNo{
+  position:absolute;left:22px;top:20px;z-index:2;font-size:10px;letter-spacing:.34em;color:var(--gold-soft);
+  border:1px solid rgba(201,162,92,.55);padding:4px 9px;background:rgba(8,14,13,.55);backdrop-filter:blur(4px);
+}
+.relicSheen{
+  position:absolute;inset:-40%;z-index:1;pointer-events:none;opacity:.55;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,235,190,.16) 48%,transparent 58%);
+  animation:sheenMove 7s ease-in-out infinite alternate;
+}
+@keyframes sheenMove{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.relicText{
+  position:relative;display:flex;flex-direction:column;padding:44px clamp(24px,3vw,40px) 30px;
+  background:
+    radial-gradient(ellipse at 80% 0%,rgba(201,162,92,.10),transparent 60%),
+    linear-gradient(180deg,#0e1a18,#0a1211);
+}
+.relicTag{font-size:10px;letter-spacing:.42em;color:var(--gold);margin-bottom:12px}
+.relicTag i{font-style:normal;color:var(--muted);letter-spacing:.2em}
+.relicText h2{font-size:clamp(26px,3vw,38px);letter-spacing:.16em;margin:0 0 18px;color:var(--paper);font-weight:400}
+.relicText p{margin:0 0 18px;font-size:14px;line-height:2.05;letter-spacing:.03em;color:#cfc7b3;text-align:justify;overflow:auto}
+.relicSource{font-size:10.5px;letter-spacing:.1em;color:var(--gold-dim);border-top:1px solid rgba(201,162,92,.2);padding-top:12px;margin-top:auto}
+.relicFoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+.relicFoot span{font-size:10px;letter-spacing:.2em;color:var(--muted)}
+.relicFoot .inkBtn{padding:10px 26px;font-size:12px}
+.relicOverlay .relicCard{animation:relicIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes relicIn{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.relicMedia img{animation:relicImg .9s cubic-bezier(.2,.8,.2,1) both;clip-path:inset(0 0 0 0)}
+@keyframes relicImg{from{filter:brightness(.4) saturate(.6);transform:translateZ(34px) scale(1.12)}}
+
+/* ── 图录 ───────────────────────────────────────────── */
+#archive{width:min(560px,96vw)}
+.archiveGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;overflow:auto}
+.arcItem{
+  display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid rgba(120,92,45,.3);
+  background:rgba(201,162,92,.08);transition:.25s;overflow:hidden;border-radius:2px;
+}
+.arcItem:hover{background:rgba(201,162,92,.18);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.arcItem .thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:#1a211c}
+.arcItem .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.4s}
+.arcItem:hover .thumb img{transform:scale(1.05)}
+.arcItem .cap{padding:9px 11px 10px;font-size:12px;letter-spacing:.12em;color:#2c2316}
+.arcItem .cap small{display:block;font-size:9.5px;letter-spacing:.18em;color:#8a7a5e;margin-top:3px}
+.arcItem.locked{opacity:.42;filter:grayscale(1)}
+.arcItem.locked .cap{color:#5d5140}
+.archiveEmpty{padding:24px;font-size:12px;line-height:2;color:#6d5c40;letter-spacing:.08em}
+@media (max-width:720px){
+  .hotspot{width:40px;height:40px;margin:-20px 0 0 -20px}
+  .hotspot .lbl{font-size:10px;padding:4px 8px}
+  .relicCard{grid-template-columns:1fr;max-height:92vh;overflow:auto;width:94vw}
+  .relicMedia{min-height:0;height:36vh}
+  .relicText{padding:24px 22px 22px}
+  .relicText h2{font-size:24px}
+  .relicText p{font-size:13px;max-height:none}
+  .archiveGrid{grid-template-columns:1fr 1fr}
+}
+
+/* 热点可读性增强 */
+.hotspot{width:64px;height:64px;margin:-32px 0 0 -32px}
+.hotspot .ring{
+  inset:6px;border:2px solid rgba(240,212,150,.85);
+  background:radial-gradient(circle,rgba(6,12,10,.52),rgba(6,12,10,.14) 64%,transparent 72%);
+  box-shadow:0 0 24px rgba(201,162,92,.45),inset 0 0 18px rgba(201,162,92,.3);
+}
+.hotspot .ring::before{inset:-9px;border:1px dashed rgba(240,212,150,.55)}
+.hotspot .dot{width:10px;height:10px;margin:-5px;background:#fff1cf;box-shadow:0 0 14px rgba(255,240,200,1),0 0 30px rgba(226,196,137,.7)}
+.hotspot .lbl{font-size:12px;padding:6px 13px;bottom:calc(100% + 14px)}
+@media (max-width:720px){
+  .hotspot{width:54px;height:54px;margin:-27px 0 0 -27px}
+}
+
+/* 图录缩略图与文字 */
+.arcItem .thumb{display:block;width:100%;aspect-ratio:16/10;position:relative;overflow:hidden;background:linear-gradient(180deg,#20261e,#141914)}
+.arcItem.locked .thumb{background:radial-gradient(circle at 50% 45%,rgba(201,162,92,.16),transparent 62%),linear-gradient(180deg,#232a21,#161b16)}
+.arcItem.locked .thumb::after{content:"？";position:absolute;inset:0;display:grid;place-items:center;color:#6f5d3c;font-size:24px;opacity:.8}
+.arcItem .cap{display:block;padding:9px 11px 10px;font-size:12.5px;letter-spacing:.12em;color:#2c2316}
+.relicText p{font-size:15px;line-height:2.05}
+.relicText h2{font-size:clamp(28px,3.2vw,40px)}
+.relicMedia{min-height:460px}
+@media (max-width:720px){.relicMedia{min-height:0}}
+
+/* 图录：深色图谱 + 稳定缩略图比例 */
+#archive{
+  background:linear-gradient(180deg,#101d1a,#0a1210);color:#e7ddc6;
+  border-left:1px solid rgba(201,162,92,.25);
+}
+#archive .drawerHead{border-bottom:1px solid rgba(201,162,92,.22);color:var(--gold-soft)}
+#archive .drawerHead b{color:var(--gold)}
+#archive .drawerHead button{color:#d9c9a4;border-color:rgba(201,162,92,.35)}
+#archive .archiveGrid{gap:12px;padding:18px}
+#archive .arcItem{background:rgba(255,248,230,.035);border:1px solid rgba(201,162,92,.22)}
+#archive .arcItem:hover{background:rgba(201,162,92,.12);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+#archive .arcItem .thumb{padding-bottom:62.5%;height:0;background:linear-gradient(180deg,#1b241e,#111814)}
+#archive .arcItem .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#archive .arcItem .cap{color:#e2d7bf}
+#archive .arcItem .cap small{color:#9d8f73}
+#archive .arcItem.locked{opacity:.55;filter:none}
+#archive .arcItem.locked .cap{color:#6e614a}
+#archive .arcItem.locked .thumb::after{color:#8a744c}
+#archive .archiveEmpty{color:#9c8b6a}
+#archive .arcItem{height:auto}
+#archive .arcItem .thumb{flex:0 0 auto}
+#archive .arcItem{display:block}
+#archive .arcItem .thumb{display:block;height:auto;padding-bottom:0;aspect-ratio:16/10}
+#archive .arcItem .thumb{height:150px;aspect-ratio:auto;padding:0}
+@media (max-width:720px){#archive .arcItem .thumb{height:110px}}
+#archiveGrid{grid-auto-rows:198px;align-content:start}
+#archive .arcItem{height:100%;min-height:0}
+@media (max-width:720px){#archiveGrid{grid-auto-rows:152px}#archive .arcItem .thumb{height:104px}}
+
+/* 层级：对白与选项盖住热点，避免文字被光点压住 */
+#hotspots{z-index:4}
+#dialogue{z-index:6}
+#choices{z-index:7}
+#silkHud{z-index:5}

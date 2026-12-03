@@ -1,5 +1,6 @@
 import { createRenderer } from './engine.js';
 import { CHAPTERS, SCENES, CAMS, CHARACTERS, KNOWLEDGE, TOTAL_KNOWLEDGE } from './story.js';
+import { CARDS, SCENE_HOTSPOTS, CARD_TOTAL } from './hotspots.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -31,7 +32,14 @@ const MOODS = {
   desk: { tint: [1.04, 0.98, 0.9], amt: 0.3 },
   silk: { tint: [1.03, 0.97, 0.9], amt: 0.28 }
 };
-const AMB = { beacon: .022, village: .018, mountain: .02, camp: .012, pass: .016, ferry: .012, cave: .004, default: .008 };
+const AMB_SCENE = {
+  beacon: { wind: .022, fire: .022 }, village: { wind: .014, fire: .014 },
+  mountain: { wind: .018 }, camp: { wind: .012 }, pass: { wind: .02 },
+  ferry: { wind: .006, water: .016 }, cave: { wind: .004 },
+  daxia: { wind: .01 }, stupa: { wind: .003 },
+  court: { wind: .004 }, ganquan: { wind: .006 }, farewell: { wind: .012 },
+  default: { wind: .007 }
+};
 
 // 需要预载的资源
 const ASSET_IDS = (() => {
@@ -53,8 +61,8 @@ if (!renderer) {
 const state = {
   chapter: 0, beat: 0, pending: [], flags: {}, knowledge: new Set(), unlocked: new Set([0]),
   started: false, ended: false, typing: false, full: '', shown: 0, nextAt: 0,
-  sceneId: null, layers: [], charLayer: null, charTarget: 0, pov: '',
-  labelSolved: 0, lastSave: null, soundOn: true
+  sceneId: null, layers: [], charLayer: null, charTarget: 0, charKey: null, pov: '',
+  hotspots: [], hotKey: '', collected: new Set(), lastSave: null, soundOn: true
 };
 
 // ── 存取 ──────────────────────────────────────────────
@@ -63,7 +71,7 @@ function save() {
   if (!state.started || state.ended) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      c: state.chapter, b: state.beat, f: state.flags, k: [...state.knowledge], u: [...state.unlocked], s: state.sceneId
+      c: state.chapter, b: state.beat, f: state.flags, k: [...state.knowledge], u: [...state.unlocked], s: state.sceneId, r: [...state.collected]
     }));
   } catch {}
 }
@@ -78,7 +86,7 @@ function readSave() {
 }
 
 // ── 覆盖层 ────────────────────────────────────────────
-const opens = () => !!document.querySelector('.overlay:not(.is-hidden)') || $('#codex').classList.contains('open');
+const opens = () => !!document.querySelector('.overlay:not(.is-hidden)') || $('#codex').classList.contains('open') || $('#archive').classList.contains('open');
 const hide = el => el.classList.add('is-hidden');
 const show = el => el.classList.remove('is-hidden');
 function openOv(el) { el.classList.remove('is-hidden'); }
@@ -97,7 +105,10 @@ function setScenery(def, key, mode = 'ink') {
   state.sceneId = key;
   renderer.setScene(layers, { mode: MODES[mode] ?? 1, duration: mode === 'push' ? 1.9 : 1.35 });
   renderer.setMood(MOODS[key] || MOODS.mural);
-  setAmb(AMB[key] ?? AMB.default);
+  setAmbience(key);
+  playMusic(MUSIC_SCENE[key] || 'guqin');
+  state.hotKey = '';
+  refreshHotspots();
 }
 
 function applyCamera(preset, { instant = false, wide = false } = {}) {
@@ -130,8 +141,10 @@ function showChar(key) {
   state.layers.push(layer);
   state.charLayer = layer;
   state.charTarget = 1;
+  state.charKey = key;
+  refreshHotspots();
 }
-function hideChar() { state.charTarget = 0; }
+function hideChar() { state.charTarget = 0; if (state.charKey) { state.charKey = null; refreshHotspots(); } }
 
 // ── 文本 ──────────────────────────────────────────────
 const delayFor = ch => ('。！？'.includes(ch) ? 210 : '，、；：'.includes(ch) ? 110 : '—…'.includes(ch) ? 70 : 32);
@@ -259,6 +272,7 @@ function updateMissionTag() {
 }
 function showEnd() {
   state.ended = true;
+  playMusic('guqin');
   $('#endK').textContent = state.knowledge.size;
   $('#endR').textContent = recordLabels().length;
   openOv($('#endScreen'));
@@ -267,21 +281,87 @@ function showEnd() {
   try { localStorage.removeItem(SAVE_KEY); } catch {}
 }
 
-// ── 校签 ──────────────────────────────────────────────
-const QUESTIONS = [
-  {
-    q: '「张骞西行问佛」这件事，出自哪里？',
-    a: 0,
-    opts: ['初唐壁画所讲的传说', '西汉首次出使的使命'],
-    hint: '再看第二幕：金人、问名、佛塔——那是画工讲的故事。'
-  },
-  {
-    q: '「大月氏没有应允结盟」，又出自哪里？',
-    a: 1,
-    opts: ['城门外的二僧说的话', '《史记》记述的出使经历'],
-    hint: '僧人只讲了佛。结盟的结局，是史书写下来的。'
+// ── 热点与图录 ────────────────────────────────────────
+function refreshHotspots() {
+  const sig = `${state.sceneId || ''}|${state.charKey || ''}`;
+  if (sig === state.hotKey) { updateHotspots(); return; }
+  state.hotKey = sig;
+  const host = $('#hotspots');
+  if (!host) return;
+  host.innerHTML = '';
+  state.hotspots = [];
+  const list = (SCENE_HOTSPOTS[state.sceneId] || []).slice();
+  if (state.charKey && CARDS[state.charKey]) {
+    list.push({ card: state.charKey, layer: 'char', u: 0.5, v: 0.3, label: CHARACTERS[state.charKey].name });
   }
-];
+  for (const h of list) {
+    const card = CARDS[h.card];
+    if (!card) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hotspot';
+    btn.setAttribute('aria-label', `查看${card.title}`);
+    btn.innerHTML = `<span class="ring"></span><span class="dot"></span><span class="lbl">${h.label || card.title}</span>`;
+    btn.onclick = () => openRelic(h.card);
+    host.append(btn);
+    state.hotspots.push({ ...h, el: btn });
+  }
+  updateHotspots();
+}
+function updateHotspots() {
+  if (!renderer) return;
+  for (const h of state.hotspots || []) {
+    const p = renderer.project(h.layer, h.u, h.v);
+    if (!p || !p.on) { h.el.style.display = 'none'; continue; }
+    h.el.style.display = '';
+    h.el.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.scale})`;
+  }
+}
+function openRelic(key) {
+  const c = CARDS[key];
+  if (!c) return;
+  state.collected.add(key);
+  updateArchiveCount();
+  save();
+  $('#relicImg').src = `assets/vn/${c.img}.webp`;
+  $('#relicImg').alt = c.title;
+  $('#relicNo').textContent = c.no;
+  $('#relicTag').innerHTML = `${c.kind} <i>·</i> ${c.tag}`;
+  $('#relicTitle').textContent = c.title;
+  $('#relicBody').textContent = c.body;
+  $('#relicSource').textContent = '来源 · ' + c.source;
+  $('#relicStatus').textContent = `图录 ${state.collected.size} / ${CARD_TOTAL}`;
+  $('#relicCard').style.transform = '';
+  openOv($('#relicPanel'));
+  chime();
+}
+function closeRelic() {
+  closeOv($('#relicPanel'));
+  $('#relicCard').style.transform = '';
+}
+function updateArchiveCount() {
+  const n = state.collected.size;
+  $('#archiveCount').textContent = `${n}/${CARD_TOTAL}`;
+  $('#archiveProgress').textContent = `${n} / ${CARD_TOTAL}`;
+}
+function renderArchive() {
+  const grid = $('#archiveGrid');
+  grid.innerHTML = Object.entries(CARDS).map(([key, c]) => {
+    const got = state.collected.has(key);
+    return `<div class="arcItem ${got ? '' : 'locked'}" data-k="${key}" ${got ? 'role="button" tabindex="0"' : 'aria-disabled="true"'}>
+      <span class="thumb">${got ? `<img src="assets/vn/${c.img}.webp" alt="">` : ''}</span>
+      <span class="cap">${got ? c.title : '未收录'}<small>${got ? c.tag : '在场景中点亮光点'}</small></span>
+    </div>`;
+  }).join('');
+  $$('#archiveGrid .arcItem[data-k]').forEach(b => {
+    if (b.classList.contains('locked')) return;
+    b.onclick = () => openRelic(b.dataset.k);
+    b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRelic(b.dataset.k); } };
+  });
+  updateArchiveCount();
+}
+
+// ── 终章 · 落笔 ───────────────────────────────────────
 function labelText() {
   const f = state.flags, rec = [];
   rec.push(f.trace ? '摹下两尊金人的轮廓' : '记下掌灯人的口述');
@@ -291,44 +371,10 @@ function labelText() {
   else if (f.ask === 'stay') rec.push('答应在门内再走一段');
   return `初唐的敦煌画工，在莫高窟第323窟北壁，画下张骞西行问佛的传说。甘泉宫的礼拜、长安的辞别、山间的行旅、城外的佛塔，把一个问题接成了一条路。<br><br>画中的「寻佛」是传说；画外的张骞，奉汉武帝之命联络大月氏，夹击匈奴。盟约没有谈成，他带回了西域的见闻。两条线，在壁上合成同一条路。<br><br><span class="lpN">你此行的绢上记着：${rec.join(' · ')}。</span>`;
 }
-function showLabel() {
-  state.labelSolved = 0;
-  $('#labelQuestions').classList.remove('is-hidden');
-  $('#labelResult').classList.add('is-hidden');
-  const host = $('#labelQuestions');
-  host.innerHTML = QUESTIONS.map((q, qi) => `
-    <div class="q" data-q="${qi}">
-      <p>${q.q}</p>
-      <div class="ops">${q.opts.map((o, oi) => `<button type="button" data-o="${oi}">${o}</button>`).join('')}</div>
-      <div class="hint is-hidden"></div>
-    </div>`).join('');
-  $$('#labelQuestions .q').forEach((qEl, qi) => {
-    $$('button', qEl).forEach(btn => {
-      btn.onclick = () => {
-        const ok = Number(btn.dataset.o) === QUESTIONS[qi].a;
-        const hint = $('.hint', qEl);
-        if (!ok) {
-          btn.classList.add('wrong');
-          hint.textContent = QUESTIONS[qi].hint;
-          hint.classList.remove('is-hidden');
-          setTimeout(() => btn.classList.remove('wrong'), 900);
-          return;
-        }
-        btn.classList.add('correct');
-        $$('button', qEl).forEach(b => b.disabled = true);
-        hint.classList.add('is-hidden');
-        state.labelSolved++;
-        if (state.labelSolved === 2) {
-          $('#labelPaper').innerHTML = `<span class="lpT">莫高窟第323窟 · 北壁西侧 · 展签</span>${labelText()}`;
-          $('#labelQuestions').classList.add('is-hidden');
-          const res = $('#labelResult');
-          res.classList.remove('is-hidden');
-          chime();
-        }
-      };
-    });
-  });
+function showFinalLabel() {
+  $('#labelPaper').innerHTML = `<span class="lpT">莫高窟第323窟 · 北壁西侧 · 展签</span>${labelText()}`;
   openOv($('#labelPanel'));
+  chime();
 }
 
 // ── 卷目 ──────────────────────────────────────────────
@@ -354,6 +400,7 @@ function renderMenu() {
 function resetState() {
   state.chapter = 0; state.beat = 0; state.pending = [];
   state.flags = {}; state.knowledge = new Set(); state.unlocked = new Set([0]);
+  state.collected = new Set(); state.hotKey = ''; state.hotspots = [];
   state.started = false; state.ended = false; state.typing = false;
   state.sceneId = null; state.charLayer = null; state.charTarget = 0;
   updateCodexCount(); updateSilk();
@@ -383,7 +430,10 @@ function beginStory(mode) {
     state.flags = save.f || {};
     state.knowledge = new Set(save.k || []);
     state.unlocked = new Set(save.u || [0]);
+    state.collected = new Set(save.r || []);
     updateCodexCount();
+    updateArchiveCount();
+    updateMissionTag();
     updateSilk();
     beginAt(state.chapter, state.beat, save.s);
   } else {
@@ -402,6 +452,8 @@ function beginAt(chapterIndex, beatIndex, savedScene = null) {
   state.pov = CHAPTERS[chapterIndex].pov;
   updateMissionTag();
   state.charTarget = 0;
+  state.charKey = null;
+  state.hotKey = '';
   if (state.charLayer) {
     const ci = state.layers.indexOf(state.charLayer);
     if (ci >= 0) state.layers.splice(ci, 1);
@@ -445,7 +497,7 @@ function showBeat(beat) {
   if (beat.chapter) { hideDialogue(); showChapterCard(beat.chapter); return; }
   if (beat.card) { hideDialogue(); showDraft(beat); return; }
   if (beat.mission) { hideDialogue(); showMission(beat.mission); return; }
-  if (beat.label) { hideDialogue(); showLabel(); return; }
+  if (beat.finalLabel) { hideDialogue(); showFinalLabel(); return; }
   if (beat.end) { hideDialogue(); showEnd(); return; }
   if (beat.choice) { showChoice(beat.choice); return; }
 
@@ -527,41 +579,114 @@ function advance() {
 }
 
 // ── 声音 ──────────────────────────────────────────────
-const bgm = new Audio('assets/liu-shui.ogg');
-bgm.loop = true;
-bgm.volume = .28;
+const MUSIC_DEF = {
+  guqin: { src: 'assets/liu-shui.ogg', vol: .24 },
+  war: { src: 'assets/audio/war.ogg', vol: .15 },
+  caravan: { src: 'assets/audio/caravan.ogg', vol: .18 },
+  meditation: { src: 'assets/audio/meditation.ogg', vol: .15 }
+};
+const MUSIC_SCENE = {
+  cave: 'meditation', mural: 'guqin', beacon: 'war', village: 'war', court: 'guqin',
+  courtMap: 'guqin', ganquan: 'guqin', ganquanHall: 'guqin', farewell: 'guqin',
+  pass: 'war', mountain: 'caravan', ferry: 'caravan', camp: 'caravan',
+  daxia: 'caravan', stupa: 'meditation', return: 'guqin', desk: 'meditation', silk: 'guqin'
+};
+const musicEls = new Map();
+const musicFades = new Map();
+let currentMusic = null;
 let amb = null;
+
+function musicEl(name) {
+  const def = MUSIC_DEF[name];
+  if (!def) return null;
+  if (!musicEls.has(name)) {
+    const a = new Audio(def.src);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = 0;
+    musicEls.set(name, a);
+  }
+  return musicEls.get(name);
+}
+function fadeAudio(audio, target, ms = 1200) {
+  if (!audio) return;
+  if (musicFades.has(audio)) clearInterval(musicFades.get(audio));
+  const from = audio.volume;
+  const t0 = performance.now();
+  const id = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    audio.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if (k >= 1) {
+      clearInterval(id);
+      musicFades.delete(audio);
+      if (target === 0) audio.pause();
+    }
+  }, 40);
+  musicFades.set(audio, id);
+}
+function playMusic(name) {
+  if (currentMusic === name) return;
+  const prev = currentMusic ? musicEls.get(currentMusic) : null;
+  const next = musicEl(name);
+  currentMusic = name;
+  if (!state.soundOn) { if (next) next.volume = 0; return; }
+  if (prev) fadeAudio(prev, 0, 900);
+  if (next) {
+    next.play().catch(() => {});
+    fadeAudio(next, MUSIC_DEF[name].vol, 1600);
+  }
+}
 function startAudio() {
-  if (state.soundOn) bgm.play().catch(() => {});
+  playMusic(MUSIC_SCENE[state.sceneId] || 'guqin');
   initAmb();
+}
+function noiseBuffer(ctx, kind) {
+  const len = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    if (kind === 'fire') {
+      last = (last + 0.03 * white) / 1.02;
+      if (Math.random() < 0.0009) last += (Math.random() * 2 - 1) * 0.9;
+      d[i] = last * 1.6;
+    } else {
+      last = (last + 0.02 * white) / 1.02;
+      d[i] = last * 2.2;
+    }
+  }
+  return buf;
+}
+function makeLoop(ctx, buffer, type, freq, q, gainValue) {
+  const src = ctx.createBufferSource();
+  src.buffer = buffer; src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = type; filter.frequency.value = freq; filter.Q.value = q;
+  const gain = ctx.createGain(); gain.gain.value = gainValue;
+  src.connect(filter).connect(gain).connect(ctx.destination);
+  src.start();
+  return gain;
 }
 function initAmb() {
   if (amb) { amb.ctx.resume().catch(() => {}); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   const ctx = new AC();
-  const len = ctx.sampleRate * 4;
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < len; i++) {
-    const white = Math.random() * 2 - 1;
-    last = (last + .02 * white) / 1.02;
-    data[i] = last * 2.2;
-  }
-  const src = ctx.createBufferSource();
-  src.buffer = buf; src.loop = true;
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass'; filter.frequency.value = 420; filter.Q.value = .5;
-  const gain = ctx.createGain(); gain.gain.value = .008;
-  src.connect(filter).connect(gain).connect(ctx.destination);
-  src.start();
-  amb = { ctx, filter, gain };
+  const wind = makeLoop(ctx, noiseBuffer(ctx, 'wind'), 'bandpass', 420, .5, .008);
+  wind.gain.value = 0;
+  const fire = makeLoop(ctx, noiseBuffer(ctx, 'fire'), 'bandpass', 900, .8, 0);
+  const water = makeLoop(ctx, noiseBuffer(ctx, 'water'), 'lowpass', 1100, .4, 0);
+  amb = { ctx, wind, fire, water };
 }
-let ambTarget = .008;
-function setAmb(value) {
-  ambTarget = value;
-  if (amb) amb.gain.gain.setTargetAtTime(value, amb.ctx.currentTime, 1.2);
+function setAmbience(key) {
+  if (!amb) return;
+  const conf = AMB_SCENE[key] || AMB_SCENE.default;
+  const now = amb.ctx.currentTime;
+  const set = (node, v) => node.gain.setTargetAtTime(v, now, 1.2);
+  set(amb.wind, conf.wind || 0);
+  set(amb.fire, conf.fire || 0);
+  set(amb.water, conf.water || 0);
 }
 function chime() {
   if (!amb || !state.soundOn) return;
@@ -580,11 +705,12 @@ function chime() {
 function toggleSound() {
   state.soundOn = !state.soundOn;
   $('#soundBtn').setAttribute('aria-pressed', String(state.soundOn));
+  const active = currentMusic ? musicEls.get(currentMusic) : null;
   if (state.soundOn) {
-    bgm.play().catch(() => {});
-    if (amb) { amb.ctx.resume(); amb.gain.gain.setTargetAtTime(ambTarget, amb.ctx.currentTime, .3); }
+    if (amb) amb.ctx.resume().catch(() => {});
+    if (active) { active.play().catch(() => {}); fadeAudio(active, MUSIC_DEF[currentMusic].vol, 600); }
   } else {
-    bgm.pause();
+    if (active) fadeAudio(active, 0, 400);
     if (amb) amb.ctx.suspend();
   }
 }
@@ -596,7 +722,10 @@ function frame(now) {
   last = now;
   state.frames = (state.frames || 0) + 1;
   if (renderer) renderer.render(dt);
-  if (state.typing) {
+  updateHotspots();
+  const hs = $('#hotspots');
+  if (hs) hs.classList.toggle('is-hidden', !state.started || state.ended || opens());
+  if (state.typing && !opens()) {
     while (state.typing && now >= state.nextAt && state.shown < state.full.length) {
       const ch = state.full[state.shown];
       state.shown++;
@@ -618,10 +747,6 @@ function frame(now) {
       state.charLayer = null;
     }
   }
-  if (amb) {
-    const target = state.soundOn ? ambTarget : 0;
-    amb.gain.gain.setTargetAtTime(target, amb.ctx.currentTime, .6);
-  }
   requestAnimationFrame(frame);
 }
 
@@ -632,6 +757,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (!$('#relicPanel').classList.contains('is-hidden')) { closeRelic(); return; }
+    if ($('#archive').classList.contains('open')) { $('#archive').classList.remove('open'); return; }
     if ($('#codex').classList.contains('open')) { $('#codex').classList.remove('open'); return; }
     if (!$('#chapterMenu').classList.contains('is-hidden')) { closeOv($('#chapterMenu')); return; }
     if (!$('#aboutPanel').classList.contains('is-hidden')) { closeOv($('#aboutPanel')); return; }
@@ -674,9 +801,25 @@ $('#menuBtnTop').onclick = () => { renderMenu(); openOv($('#chapterMenu')); };
 $('#menuClose').onclick = () => closeOv($('#chapterMenu'));
 $('#endMenuBtn').onclick = () => { closeOv($('#endScreen')); renderMenu(); openOv($('#chapterMenu')); };
 $('#codexBtn').onclick = () => { renderCodex(); $('#codex').classList.add('open'); };
+$('#archiveBtn').onclick = () => { renderArchive(); $('#archive').classList.add('open'); };
+$('#archiveClose').onclick = () => $('#archive').classList.remove('open');
+$('#relicClose').onclick = () => closeRelic();
+$('#relicPanel').addEventListener('click', e => { if (e.target === $('#relicPanel')) closeRelic(); });
 $('#knowChip').onclick = () => { renderCodex($('#knowChip').dataset.k); $('#codex').classList.add('open'); };
 $('#codexClose').onclick = () => $('#codex').classList.remove('open');
 $('#soundBtn').onclick = toggleSound;
+
+(() => {
+  const card = $('#relicCard');
+  if (!card) return;
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `rotateY(${x * 5}deg) rotateX(${-y * 4}deg) translateZ(0)`;
+  });
+  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+})();
 
 // ── 启动 ──────────────────────────────────────────────
 async function boot() {
@@ -697,7 +840,9 @@ async function boot() {
     $('#loadBar').style.width = Math.min(100, (loaded / total) * 100) + '%';
   }));
   updateCodexCount();
+  updateArchiveCount();
   updateSilk();
+  Object.values(CARDS).forEach(c => { const im = new Image(); im.src = `assets/vn/${c.img}.webp`; });
   $('#loadText').textContent = '正在展卷…';
   const saved = readSave();
   if (saved) $('#resumeBtn').classList.remove('is-hidden');
@@ -706,6 +851,6 @@ async function boot() {
   updateTop();
 }
 
-window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS };
+window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS, audio: () => ({ current: currentMusic, loaded: [...musicEls.keys()] }) };
 
 boot();
