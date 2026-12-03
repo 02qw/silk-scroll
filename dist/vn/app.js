@@ -373,7 +373,7 @@ function renderArchive() {
   grid.innerHTML = Object.entries(CARDS).map(([key, c]) => {
     const got = state.collected.has(key);
     return `<div class="arcItem ${got ? '' : 'locked'}" data-k="${key}" ${got ? 'role="button" tabindex="0"' : 'aria-disabled="true"'}>
-      <span class="thumb">${got ? `<img src="assets/vn/${c.img}.webp" alt="">` : ''}</span>
+      <span class="thumb">${got ? `<img loading="lazy" src="assets/vn/${c.img}.webp" alt="">` : ''}</span>
       <span class="cap">${got ? c.title : '未收录'}<small>${got ? c.tag : '在场景中点亮光点'}</small></span>
     </div>`;
   }).join('');
