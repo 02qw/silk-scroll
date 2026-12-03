@@ -648,3 +648,5 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 #dialogue{z-index:6}
 #choices{z-index:7}
 #silkHud{z-index:5}
+#archive .arcItem.locked .cap{color:#8b7a58}
+#archive .arcItem.locked .cap small{color:#7c6d51}

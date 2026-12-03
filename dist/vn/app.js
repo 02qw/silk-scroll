@@ -33,11 +33,11 @@ const MOODS = {
   silk: { tint: [1.03, 0.97, 0.9], amt: 0.28 }
 };
 const AMB_SCENE = {
-  beacon: { wind: .022, fire: .022 }, village: { wind: .014, fire: .014 },
-  mountain: { wind: .018 }, camp: { wind: .012 }, pass: { wind: .02 },
-  ferry: { wind: .006, water: .016 }, cave: { wind: .004 },
+  beacon: { wind: .022, fire: .022 }, village: { wind: .012, fire: .012, birds: .003 },
+  mountain: { wind: .018, birds: .003 }, camp: { wind: .01, crickets: .006 }, pass: { wind: .018, birds: .006 },
+  ferry: { wind: .006, water: .016, birds: .002 }, cave: { wind: .004 },
   daxia: { wind: .01 }, stupa: { wind: .003 },
-  court: { wind: .004 }, ganquan: { wind: .006 }, farewell: { wind: .012 },
+  court: { wind: .004, birds: .002 }, ganquan: { wind: .006 }, farewell: { wind: .012 },
   default: { wind: .007 }
 };
 
@@ -658,6 +658,43 @@ function noiseBuffer(ctx, kind) {
   }
   return buf;
 }
+function chirpBuffer(ctx, kind) {
+  const len = Math.round(ctx.sampleRate * 7);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  if (kind === 'birds') {
+    for (let e = 0; e < 9; e++) {
+      const at = Math.floor(Math.random() * (len - 4410));
+      const n = 2 + Math.floor(Math.random() * 3);
+      const base = 2200 + Math.random() * 1600;
+      for (let k = 0; k < n; k++) {
+        const start = at + k * 900 + Math.floor(Math.random() * 300);
+        const dur = Math.floor(400 + Math.random() * 500);
+        for (let i = 0; i < dur && start + i < len; i++) {
+          const t = i / dur;
+          const env = Math.sin(Math.PI * t) ** 2;
+          const f = base + Math.sin(t * 6 + k) * 900;
+          d[start + i] += Math.sin((2 * Math.PI * f * i) / ctx.sampleRate) * env * 0.12;
+        }
+      }
+    }
+  } else {
+    for (let e = 0; e < 22; e++) {
+      const at = Math.floor(Math.random() * (len - 2205));
+      const base = 3800 + Math.random() * 700;
+      for (let k = 0; k < 4; k++) {
+        const start = at + k * 1400;
+        const dur = 220;
+        for (let i = 0; i < dur && start + i < len; i++) {
+          const t = i / dur;
+          const env = Math.sin(Math.PI * t) * 0.5;
+          d[start + i] += Math.sin((2 * Math.PI * base * i) / ctx.sampleRate) * env * 0.07;
+        }
+      }
+    }
+  }
+  return buf;
+}
 function makeLoop(ctx, buffer, type, freq, q, gainValue) {
   const src = ctx.createBufferSource();
   src.buffer = buffer; src.loop = true;
@@ -677,7 +714,9 @@ function initAmb() {
   wind.gain.value = 0;
   const fire = makeLoop(ctx, noiseBuffer(ctx, 'fire'), 'bandpass', 900, .8, 0);
   const water = makeLoop(ctx, noiseBuffer(ctx, 'water'), 'lowpass', 1100, .4, 0);
-  amb = { ctx, wind, fire, water };
+  const birds = makeLoop(ctx, chirpBuffer(ctx, 'birds'), 'highpass', 1600, .5, 0);
+  const crickets = makeLoop(ctx, chirpBuffer(ctx, 'crickets'), 'bandpass', 4200, 1.2, 0);
+  amb = { ctx, wind, fire, water, birds, crickets };
 }
 function setAmbience(key) {
   if (!amb) return;
@@ -687,6 +726,8 @@ function setAmbience(key) {
   set(amb.wind, conf.wind || 0);
   set(amb.fire, conf.fire || 0);
   set(amb.water, conf.water || 0);
+  if (amb.birds) set(amb.birds, conf.birds || 0);
+  if (amb.crickets) set(amb.crickets, conf.crickets || 0);
 }
 function chime() {
   if (!amb || !state.soundOn) return;
