@@ -320,6 +320,8 @@ function updateHotspots() {
 function openRelic(key) {
   const c = CARDS[key];
   if (!c) return;
+  $('#archive').classList.remove('open');
+  $('#codex').classList.remove('open');
   state.collected.add(key);
   updateArchiveCount();
   save();
