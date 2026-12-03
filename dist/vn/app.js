@@ -101,7 +101,7 @@ function showChar(key) {
     id: ch.asset,
     z: -2.0,
     scale: mobile() ? .8 : .88,
-    cx: (ch.side === 'left' ? -1 : 1) * (mobile() ? .2 : .42),
+    cx: (ch.side === 'left' ? -1 : 1) * (mobile() ? .18 : .36),
     cy: -.3,
     alpha: 0,
     glow: 1.0
@@ -221,8 +221,20 @@ function showDraft(beat) {
 function showMission(m) {
   $('#mPrimary').textContent = m.primary;
   $('#mSecret').textContent = m.secret;
+  state.flags.mission = true;
+  state.flags.missionText = '联络大月氏';
+  state.flags.missionSecret = m.secret;
+  updateMissionTag();
   openOv($('#missionCard'));
   chime();
+}
+function updateMissionTag() {
+  const tag = $('#missionTag');
+  if (!tag) return;
+  if (!state.flags.mission) { tag.classList.add('is-hidden'); return; }
+  tag.classList.remove('is-hidden');
+  tag.title = '密令：' + (state.flags.missionSecret || '问清甘泉宫两尊金人的名字');
+  $('b', tag).textContent = state.flags.missionText || '联络大月氏';
 }
 function showEnd() {
   state.ended = true;
@@ -365,6 +377,7 @@ function beginAt(chapterIndex, beatIndex, savedScene = null) {
   hide($('#choices'));
   state.unlocked.add(chapterIndex);
   state.pov = CHAPTERS[chapterIndex].pov;
+  updateMissionTag();
   state.charTarget = 0;
   if (state.charLayer) {
     const ci = state.layers.indexOf(state.charLayer);
@@ -605,6 +618,11 @@ document.addEventListener('keydown', e => {
     if (e.target.closest('button')) return;
     e.preventDefault();
     advance();
+  }
+  const choicesOpen = !$('#choices').classList.contains('is-hidden');
+  if (choicesOpen && ['1', '2', '3'].includes(e.key)) {
+    const btn = $(`.choiceBtn[data-i='${Number(e.key) - 1}']`);
+    if (btn) { e.preventDefault(); btn.click(); }
   }
 });
 document.addEventListener('pointermove', e => {

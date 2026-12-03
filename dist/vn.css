@@ -195,6 +195,17 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 .overlay h2{font-size:clamp(24px,3vw,34px);letter-spacing:.24em;font-weight:400;margin:0 0 26px;color:var(--paper);text-align:center}
 
 /* ── 章节卡 ─────────────────────────────────────────── */
+.ccInk{
+  position:absolute;left:50%;top:50%;margin:-52vmin 0 0 -52vmin;
+  width:104vmin;height:104vmin;object-fit:contain;pointer-events:none;
+  opacity:.09;filter:invert(1) brightness(1.35) blur(1.2px);mix-blend-mode:screen;
+  animation:inkDrift 9s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes inkDrift{
+  from{transform:scale(.9) rotate(-6deg);opacity:0}
+  35%{opacity:.11}
+  to{transform:scale(1.08) rotate(2deg);opacity:.07}
+}
 #chapterCard{background:radial-gradient(ellipse at 50% 45%,rgba(12,22,20,.42),rgba(3,6,5,.94));backdrop-filter:blur(4px)}
 .ccInner{display:flex;align-items:center;gap:clamp(28px,5vw,70px);position:relative;padding:40px}
 .ccNo{
@@ -441,3 +452,15 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 .kBody .kSrc{color:#8a6a35;font-size:11px}
 .labelInner{padding-bottom:30px}
 .labelResult{margin-bottom:6px}
+
+/* ── 使命标记 ───────────────────────────────────────── */
+#missionTag{
+  display:flex;align-items:center;gap:7px;padding:5px 10px;
+  border:1px solid rgba(201,162,92,.45);border-radius:2px;background:rgba(165,71,47,.14);
+  font-size:9.5px;letter-spacing:.18em;color:var(--gold-soft);white-space:nowrap;
+}
+#missionTag span{color:#d98a6f;letter-spacing:.24em}
+#missionTag b{font-weight:400;color:var(--paper);letter-spacing:.14em}
+@media (max-width:720px){
+  #missionTag{display:none}
+}

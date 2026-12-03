@@ -101,7 +101,7 @@ export const CAMS = {
   return: { x: 0.02, y: 0.02, z: -0.02, yaw: 0, pitch: 0, roll: 0, fov: 40, dur: 8 },
   desk: { x: 0, y: -0.02, z: -0.16, yaw: 0, pitch: 0.04, roll: 0, fov: 40, dur: 6 },
   silk: { x: 0, y: -0.01, z: -0.2, yaw: 0, pitch: 0.02, roll: 0, fov: 40, dur: 5 },
-  close: { x: 0.02, y: 0.02, z: -0.55, yaw: 0.01, pitch: 0.01, roll: 0, fov: 31, dur: 5.5 },
+  close: { x: 0.02, y: 0.02, z: -0.42, yaw: 0.01, pitch: 0.01, roll: 0, fov: 33, dur: 5.5 },
   push: { x: 0, y: 0, z: -0.34, yaw: 0, pitch: 0, roll: 0, fov: 35, dur: 7 },
   low: { x: 0, y: -0.10, z: -0.18, yaw: 0, pitch: -0.05, roll: -0.01, fov: 45, dur: 6 },
   rise: { x: 0, y: 0.06, z: 0.16, yaw: 0, pitch: 0.03, roll: 0, fov: 41, dur: 6 }
@@ -333,7 +333,11 @@ export const CHAPTERS = [
   {
     id: 'ch4', no: '肆', title: '大夏无盟', sub: '一条谈不成的路', pov: '向导',
     beats: [
-      { scene: 'mountain', cam: 'mountain', trans: 'ink', narration: '你叫石三。你爹数石头数到三就不数了，所以你叫石三。' },
+      { scene: 'camp', cam: 'camp', trans: 'fade', pov: '张骞', narration: '出关不久，你被匈奴扣住。一扣，就是十年。' },
+      { narration: '十年里，你学会了他们的语言，也学会了在夜里听风。' },
+      { narration: '第十年，一个换马的夜里，你带着甘父和几个人，往西走了。' },
+      { narration: '身后追骑的火把，亮了一夜。' },
+      { scene: 'mountain', cam: 'mountain', trans: 'ink', pov: '向导', narration: '你叫石三。你爹数石头数到三就不数了，所以你叫石三。' },
       { narration: '你给汉使带路。只带到山口。山口那边，是别人的地。' },
       { who: 'guide', text: '马蹄该包布了。前面是碎石。' },
       { who: 'zhangqian', text: '还有多远？' },
