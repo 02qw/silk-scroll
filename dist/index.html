@@ -1,30 +1,163 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#141e1b"><title>寻佛西行 · 敦煌绘境</title><meta name="description" content="循张骞足迹，游历莫高窟第323窟四幕寻佛传说。"><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="preload" href="assets/scene-1.webp" as="image"><link rel="preload" href="assets/brush.woff2" as="font" crossorigin><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1312">
+<title>寻佛西行 · 敦煌绘境</title>
+<meta name="description" content="多视角动画视觉小说：从烽火到佛塔，替张骞走完那条西行路，为莫高窟第323窟写一行展签。">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vn.css">
+</head>
 <body>
-<svg class="defs" aria-hidden="true"><defs>
-<symbol id="scroll" viewBox="0 0 24 24"><path d="M6 5h13a2 2 0 0 1 2 2v3h-4M6 5a2 2 0 0 0-2 2v10M6 5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2h6m9-10v10a2 2 0 0 1-2 2H6"/></symbol>
-<symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
-<symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7z"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-<symbol id="plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
-</defs></svg>
-<header><div class="brand"><img src="assets/mark.svg" alt=""><div><b>敦煌绘境</b><small>DUNHUANG SCROLLS</small></div></div>
-<nav aria-label="主导航"><button class="naventry selected" id="roam">长卷漫游</button><button class="naventry" id="catalog">四幕卷目</button><button class="naventry" id="about">创作题记</button></nav>
-<div class="utilities"><button id="sound" aria-pressed="false" aria-label="播放古琴《流水》" title="播放古琴《流水》"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span id="soundLabel">古琴配乐</span></button><span class="divider"></span><button id="fullscreen" aria-label="全屏观卷" title="全屏观卷"><svg><use href="#expand"/></svg></button></div></header>
-<main id="stage" aria-label="可横向拖动的寻佛山水长卷">
-<div id="fallback"></div><canvas id="land" aria-hidden="true"></canvas><div class="shade"></div><canvas id="dust" aria-hidden="true"></canvas>
-<section class="caption">
-<div class="kicker"><span id="kind">初唐</span><i></i><span id="where">莫高窟第 323 窟</span></div>
-<div class="heading"><h1 id="title">寻佛西行</h1><span class="seal">敦煌<br>长卷</span></div>
-<div class="english"><i></i><span id="english">THE WESTWARD QUEST</span></div>
-<p id="poem">一卷青绿山河，四幕寻佛传说。<br>循张骞足迹，重游千年前的丝路。</p>
-<button id="advance"><svg><use href="#scroll"/></svg><span>展开长卷</span><b aria-hidden="true">›</b></button></section>
-<button id="landmark" aria-label="细看甘泉宫"><span class="target"><svg><use href="#plus"/></svg></span><span id="landLabel">甘泉宫</span></button>
-<div class="hint"><svg><use href="#mouse"/></svg><span class="desktopHint">滚动鼠标 <em>/</em> 按住拖动</span><span class="touchHint">左右滑动长卷</span><i></i><span class="hintEnd">游历画境</span></div>
-<div class="folio"><button id="auto" aria-pressed="false"><span class="playBtn"><svg><use href="#play"/></svg></span><span id="autoLabel">自动行卷</span></button><span id="folioNo">01</span><i>/</i><small>04</small></div></main>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
 
-<dialog id="panel"><div class="panelInner"><button class="x" id="closePanel" aria-label="关闭"><svg><use href="#close"/></svg></button><div id="panelBody"></div></div></dialog>
-<script src="art.js"></script><script src="main.js"></script><script src="story.js"></script><script src="ganquan.js"></script><script src="cinema.js"></script><script src="quest.js"></script></body></html>
+<header id="topbar" class="is-hidden">
+  <div class="brand"><span class="seal">寻</span><div><b>寻佛西行</b><small>敦煌 · 第323窟</small></div></div>
+  <div id="chapterInfo"><span id="chNo">序</span><b id="chTitle">一行被划掉的字</b><small id="chSub">莫高窟 · 现在</small></div>
+  <div class="tools">
+    <div id="povTag"><i></i><span id="povName">视角 · 你</span></div>
+    <button id="menuBtnTop" class="iconBtn" type="button">卷目</button>
+    <button id="codexBtn" class="iconBtn" type="button">敦煌小识 <em id="codexCount">0/8</em></button>
+    <button id="soundBtn" class="iconBtn" type="button" aria-pressed="true" title="声音">声</button>
+  </div>
+</header>
 
+<div id="stageUI">
+  <div id="dialogue" class="is-hidden">
+    <div class="dHead"><span id="speakerName"></span><span id="speakerRole"></span></div>
+    <p id="line"></p>
+    <div class="dFoot">
+      <button id="knowChip" class="chip is-hidden" type="button">敦煌小识 · <b id="knowChipTitle"></b></button>
+      <span id="nextHint">继续 <i>▾</i></span>
+    </div>
+  </div>
+  <div id="choices" class="is-hidden"></div>
+  <div id="silkHud" class="is-hidden"><span class="stamp">绢</span><b id="silkText">留白待记</b></div>
+</div>
+
+<!-- 章节卡 -->
+<div id="chapterCard" class="overlay is-hidden">
+  <div class="ccInner">
+    <div class="ccNo" id="ccNo">壹</div>
+    <h2 class="vertical" id="ccTitle">烽火照长安</h2>
+    <div class="ccSide">
+      <div class="ccSub" id="ccSub">为什么往西走</div>
+      <div class="ccPov" id="ccPov">视角 · 烽燧卒</div>
+      <button id="ccNext" class="inkBtn" type="button">入画</button>
+    </div>
+  </div>
+</div>
+
+<!-- 展签草稿卡 -->
+<div id="draftCard" class="overlay is-hidden">
+  <div class="draftInner">
+    <div class="draftKicker" id="draftKicker">展签草稿</div>
+    <div class="draftPaper">
+      <p id="draftTitle">西汉，张骞奉命到西域寻佛。</p>
+      <span id="draftNote">导师红笔：证据？</span>
+    </div>
+    <button class="inkBtn" id="draftNext" type="button">继续</button>
+  </div>
+</div>
+
+<!-- 使命 -->
+<div id="missionCard" class="overlay is-hidden">
+  <div class="missionInner">
+    <div class="mKicker">元狩 · 未央宫</div>
+    <h2>两道命令</h2>
+    <div class="mItem"><span class="mNo">一</span><div><small>国事</small><b id="mPrimary">找到大月氏</b></div></div>
+    <div class="mItem secret"><span class="mNo">二</span><div><small>密令</small><b id="mSecret">问清两尊金人的名字</b></div></div>
+    <p class="mNote">这两件事，都会记在你的绢上。</p>
+    <button class="inkBtn" id="missionNext" type="button">领命</button>
+  </div>
+</div>
+
+<!-- 终章校签 -->
+<div id="labelPanel" class="overlay is-hidden">
+  <div class="labelInner">
+    <div class="mKicker">校订展签 · 两项</div>
+    <h2>这行字，出处在哪里？</h2>
+    <div id="labelQuestions"></div>
+    <div id="labelResult" class="labelResult is-hidden">
+      <div class="labelPaper" id="labelPaper"></div>
+      <button class="inkBtn" id="labelNext" type="button">把展签放回原位</button>
+    </div>
+  </div>
+</div>
+
+<!-- 知识抽屉 -->
+<aside id="codex" class="drawer" aria-label="敦煌小识">
+  <div class="drawerHead"><span>敦煌小识</span><b id="codexProgress">0 / 8</b><button id="codexClose" type="button">关闭</button></div>
+  <div id="codexList"></div>
+</aside>
+
+<!-- 题记 -->
+<div id="aboutPanel" class="overlay is-hidden">
+  <div class="aboutInner">
+    <div class="mKicker">创作题记</div>
+    <h2>关于这卷画</h2>
+    <p>《寻佛西行》取意于初唐莫高窟第323窟北壁西侧的《张骞出使西域图》。原作把四个场面排成凹字形：甘泉宫礼拜、长安送行、山间行旅、城外佛塔。</p>
+    <p>本作把壁画里的「寻佛」与《史记》里的「出使」并置成两条线：一条是传说，一条是使命。四幕之间的人物——掌灯人阿禾、执节郎韩寄、向导石三、老僧昙摩——是本作的虚构；张骞、汉武帝、大月氏西迁、汉节与凿空，出自史书记载。</p>
+    <p>画面由 Doubao-Seedream-5.5 生成，再以 WebGL 多层视差、体积光与墨染/绢卷转场重新编排。配乐《流水》（川派古琴，Charlie Huang 演奏，CC BY-SA 3.0）。</p>
+    <div class="src"><a href="https://www.dha.ac.cn/info/1425/3576.htm" target="_blank" rel="noopener">敦煌研究院《莫高窟第323窟》 ↗</a><a href="https://ctext.org/shiji/da-wan-lie-zhuan/zhs" target="_blank" rel="noopener">《史记·大宛列传》 ↗</a></div>
+    <button class="inkBtn" id="aboutClose" type="button">合上</button>
+  </div>
+</div>
+
+<!-- 卷目 -->
+<div id="chapterMenu" class="overlay is-hidden">
+  <div class="menuInner">
+    <div class="mKicker">卷目</div>
+    <h2>七幕</h2>
+    <div id="chapterList" class="chapterList"></div>
+    <button class="inkBtn ghost" id="menuClose" type="button">合上</button>
+  </div>
+</div>
+
+<!-- 标题 -->
+<div id="titleScreen">
+  <div class="titleInner">
+    <div class="titleKicker">敦煌 · 莫高窟第323窟 · 初唐</div>
+    <h1>寻佛西行</h1>
+    <div class="titleEn">THE WESTWARD QUEST</div>
+    <p class="titlePoem">一卷壁画，四个场面，一条没有走完的路。<br>你将为它写一行展签。</p>
+    <div class="titleBtns">
+      <button id="startBtn" class="inkBtn" type="button">展开长卷</button>
+      <button id="resumeBtn" class="inkBtn ghost is-hidden" type="button">继续上次</button>
+      <button id="menuBtn" class="inkBtn ghost" type="button">卷目</button>
+      <button id="aboutBtn" class="inkBtn ghost" type="button">创作题记</button>
+    </div>
+    <div class="titleHint">建议佩戴耳机 · 建议全屏</div>
+  </div>
+</div>
+
+<!-- 结束 -->
+<div id="endScreen" class="overlay is-hidden">
+  <div class="endInner">
+    <div class="mKicker">展签已归位</div>
+    <h2>寻佛西行</h2>
+    <p class="endPoem" id="endPoem">一条路，两种说法。<br>你替他们把它写成了一行字。</p>
+    <div class="endStats"><span>敦煌小识 <b id="endK">0</b>/8</span><span>绢上记录 <b id="endR">0</b>/3</span></div>
+    <div class="titleBtns">
+      <button id="restartBtn" class="inkBtn" type="button">重新入画</button>
+      <button id="endMenuBtn" class="inkBtn ghost" type="button">卷目</button>
+    </div>
+  </div>
+</div>
+
+<!-- 载入 -->
+<div id="loader">
+  <div class="loaderInner">
+    <div class="loaderSeal">寻</div>
+    <div class="loaderBar"><i id="loadBar"></i></div>
+    <div class="loaderText" id="loadText">正在铺开画绢…</div>
+  </div>
+</div>
+
+<noscript><p style="color:#eee;font:16px/1.6 serif;padding:2rem">本作需要启用 JavaScript 与 WebGL。</p></noscript>
+
+<script type="module" src="vn/app.js"></script>
+</body>
+</html>
