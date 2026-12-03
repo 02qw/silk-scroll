@@ -15,6 +15,9 @@
 ![选择](docs/screens/03-choice.jpg)
 ![终章北壁](docs/screens/04-finale.jpg)
 ![文物档案](docs/screens/05-relic.jpg)
+![场景热点](docs/screens/06-hotspot.jpg)
+![图录](docs/screens/07-archive.jpg)
+![移动端档案](docs/screens/08-mobile.jpg)
 
 ## 本地运行
 
