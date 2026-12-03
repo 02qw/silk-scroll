@@ -79,6 +79,8 @@ uniform float uFlash;
 uniform float uDust;
 uniform float uInk;
 uniform float uGrade;
+uniform vec3 uTint;
+uniform float uTintAmt;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -196,6 +198,7 @@ void main(){
   col = pow(max(col, 0.0), vec3(1.02));
   col += vec3(0.004, 0.005, 0.004);
   col = mix(vec3(lum), col, 1.06);
+  col = mix(col, col * uTint, uTintAmt);
 
   // 暗角
   vec2 v = (uv - 0.5) * vec2(uAspect, 1.0);
@@ -323,6 +326,8 @@ export function createRenderer(canvas) {
     aspect: 1,
     dmouse: { x: 0, y: 0 },
     opts: { dust: 1, grade: 1, ink: 0, shake: 1 },
+    quality: { scale: 0.72, avg: 16, cooldown: 0 },
+    mood: { tint: [1.02, 0.99, 0.95], amt: 0.25 },
     dirtyPrev: true
   };
 
@@ -336,8 +341,9 @@ export function createRenderer(canvas) {
       canvas.width = w; canvas.height = h;
     }
     state.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    const fw = Math.max(2, Math.round(w * 0.72));
-    const fh = Math.max(2, Math.round(h * 0.72));
+    const q = state.quality.scale;
+    const fw = Math.max(2, Math.round(w * q));
+    const fh = Math.max(2, Math.round(h * q));
     sizeTarget(targetA, fw, fh);
     sizeTarget(targetB, fw, fh);
   }
@@ -447,6 +453,8 @@ export function createRenderer(canvas) {
     gl.uniform1f(L.uDust, state.opts.dust);
     gl.uniform1f(L.uGrade, state.opts.grade);
     gl.uniform1f(L.uInk, state.opts.ink);
+    gl.uniform3f(L.uTint, ...state.mood.tint);
+    gl.uniform1f(L.uTintAmt, state.mood.amt);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -500,12 +508,20 @@ export function createRenderer(canvas) {
       if (layer) layer.alpha = alpha;
     },
     setOpts(opts) { Object.assign(state.opts, opts); },
+    setMood(m) { if (m) state.mood = m; },
     pointer(nx, ny) {
       state.dmouse.x += (nx - state.dmouse.x) * 0.05;
       state.dmouse.y += (ny - state.dmouse.y) * 0.05;
     },
     render(dt) {
       state.time += dt;
+      const q = state.quality;
+      q.avg = q.avg * 0.94 + dt * 1000 * 0.06;
+      q.cooldown -= dt;
+      if (q.cooldown <= 0) {
+        if (q.avg > 46 && q.scale > 0.45) { q.scale = Math.max(0.45, q.scale - 0.09); q.cooldown = 1.6; }
+        else if (q.avg < 21 && q.scale < 0.74) { q.scale = Math.min(0.74, q.scale + 0.04); q.cooldown = 2.2; }
+      }
       resize();
       updateCamera();
       if (state.transition.active) {

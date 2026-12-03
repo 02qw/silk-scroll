@@ -159,7 +159,7 @@ export const CHAPTERS = [
       { who: 'you', text: '跑。' },
       { who: 'veteran', text: '聪明。' },
       { narration: '你还没来得及问他叫什么。一阵风过来，火苗歪了一下。' },
-      { narration: '再睁眼时，你跪在未央宫外的石阶上。身上是一套新衣裳。' },
+      { narration: '再睁眼时，风停了。你跪在石阶上，身上是一套新衣裳。' },
       { narration: '你不知道自己是谁。但殿里有人叫了一个名字。' },
       { scene: 'court', cam: 'court', trans: 'gold', pov: '张骞', narration: '殿门开的时候，光从背后推着你走进去。' },
       { who: 'you', text: '臣张骞，应募。' },

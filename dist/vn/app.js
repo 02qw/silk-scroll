@@ -11,6 +11,26 @@ const ROLES = {
   zhangqian: '汉使', keeper: '掌灯人', envoy: '执节郎', guide: '向导', monk: '老僧',
   emperor: '天子', king: '大月氏王', veteran: '戍卒', you: '', narrator: ''
 };
+const MOODS = {
+  cave: { tint: [0.86, 0.97, 1.05], amt: 0.42 },
+  mural: { tint: [1.0, 0.99, 0.96], amt: 0.2 },
+  beacon: { tint: [1.07, 0.96, 0.85], amt: 0.3 },
+  village: { tint: [0.94, 0.95, 0.97], amt: 0.22 },
+  court: { tint: [1.05, 0.99, 0.9], amt: 0.34 },
+  courtMap: { tint: [1.04, 0.98, 0.9], amt: 0.3 },
+  ganquan: { tint: [0.9, 0.97, 1.07], amt: 0.32 },
+  ganquanHall: { tint: [1.03, 0.96, 0.89], amt: 0.28 },
+  farewell: { tint: [1.06, 0.98, 0.88], amt: 0.3 },
+  pass: { tint: [0.92, 0.98, 1.06], amt: 0.36 },
+  mountain: { tint: [0.94, 1.02, 1.0], amt: 0.3 },
+  ferry: { tint: [1.02, 0.98, 0.94], amt: 0.24 },
+  camp: { tint: [0.9, 0.96, 1.06], amt: 0.36 },
+  daxia: { tint: [1.07, 0.96, 0.85], amt: 0.32 },
+  stupa: { tint: [1.04, 0.96, 0.88], amt: 0.3 },
+  return: { tint: [1.02, 0.97, 0.9], amt: 0.3 },
+  desk: { tint: [1.04, 0.98, 0.9], amt: 0.3 },
+  silk: { tint: [1.03, 0.97, 0.9], amt: 0.28 }
+};
 const AMB = { beacon: .022, village: .018, mountain: .02, camp: .012, pass: .016, ferry: .012, cave: .004, default: .008 };
 
 // 需要预载的资源
@@ -76,6 +96,7 @@ function setScenery(def, key, mode = 'ink') {
   state.charTarget = 0;
   state.sceneId = key;
   renderer.setScene(layers, { mode: MODES[mode] ?? 1, duration: mode === 'push' ? 1.9 : 1.35 });
+  renderer.setMood(MOODS[key] || MOODS.mural);
   setAmb(AMB[key] ?? AMB.default);
 }
 
@@ -272,6 +293,7 @@ function labelText() {
 }
 function showLabel() {
   state.labelSolved = 0;
+  $('#labelQuestions').classList.remove('is-hidden');
   $('#labelResult').classList.add('is-hidden');
   const host = $('#labelQuestions');
   host.innerHTML = QUESTIONS.map((q, qi) => `
@@ -298,6 +320,7 @@ function showLabel() {
         state.labelSolved++;
         if (state.labelSolved === 2) {
           $('#labelPaper').innerHTML = `<span class="lpT">莫高窟第323窟 · 北壁西侧 · 展签</span>${labelText()}`;
+          $('#labelQuestions').classList.add('is-hidden');
           const res = $('#labelResult');
           res.classList.remove('is-hidden');
           chime();

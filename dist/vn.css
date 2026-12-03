@@ -258,7 +258,7 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 #missionNext{display:block;margin:0 auto}
 
 /* ── 校签 ───────────────────────────────────────────── */
-.labelInner{width:min(820px,93vw);max-height:88vh;overflow:auto;padding:34px 36px;
+.labelInner{width:min(820px,93vw);max-height:92vh;overflow:auto;padding:30px 36px 26px;
   background:linear-gradient(180deg,rgba(14,23,21,.97),rgba(9,16,14,.98));
   border:1px solid rgba(201,162,92,.35);box-shadow:0 40px 100px rgba(0,0,0,.72);
 }
