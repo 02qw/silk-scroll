@@ -119,7 +119,7 @@ export const CAMS = {
   fire: { x: 0.01, y: -0.02, z: -0.12, yaw: 0.0, pitch: 0.03, roll: 0.006, fov: 40, dur: 7 },
   riders: { x: 0, y: 0.01, z: -0.03, yaw: 0.02, pitch: 0.0, roll: 0, fov: 50, dur: 10 },
   ash: { x: 0, y: -0.03, z: -0.2, yaw: 0, pitch: -0.05, roll: -0.006, fov: 38, dur: 6 },
-  village: { x: -0.03, y: -0.02, z: -0.12, yaw: 0.02, pitch: -0.12, roll: -0.004, fov: 42, dur: 8 },
+  village: { x: -0.03, y: -0.02, z: -0.12, yaw: 0.02, pitch: -0.04, roll: -0.004, fov: 42, dur: 8 },
   court: { x: -0.02, y: 0.03, z: -0.1, yaw: 0.015, pitch: 0.035, roll: 0, fov: 40, dur: 8 },
   map: { x: 0.02, y: 0.01, z: -0.22, yaw: 0, pitch: 0.06, roll: -0.01, fov: 40, dur: 6 },
   slow: { x: 0, y: 0, z: -0.04, yaw: 0, pitch: 0, roll: 0, fov: 42, dur: 8 },
