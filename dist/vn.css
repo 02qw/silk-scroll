@@ -823,3 +823,8 @@ body.modal #grain{opacity:.03}
 /* 展签卡：去掉持续位移，避免高 DPI 下纸纹/文字亚像素跳动 */
 .draftFloat{animation:none!important}
 .labelCard{transition:none}
+
+/* 展签卡：恢复 3D 指针视差（节流到 rAF，无持续位移） */
+.draftFloat{will-change:transform;transform-style:preserve-3d;backface-visibility:hidden;transform-origin:50% 50%}
+.draftFloat{transition:transform .16s ease-out}
+@media (prefers-reduced-motion:reduce){.draftFloat{transition:none}}

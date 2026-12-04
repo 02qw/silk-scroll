@@ -281,6 +281,8 @@ function showDraft(beat) {
   $('#labelCard').style.setProperty('--rx', '0deg');
   $('#labelCard').style.setProperty('--ry', '0deg');
   card.classList.remove('show');
+  document.querySelector('.draftFloat').style.transform = '';
+  window.dispatchEvent(new Event('draft-reset'));
   void card.offsetWidth;
   openOv(card);
   requestAnimationFrame(() => {
@@ -917,6 +919,25 @@ $('#relicPanel').addEventListener('click', e => { if (e.target === $('#relicPane
 $('#knowChip').onclick = () => { renderCodex($('#knowChip').dataset.k); $('#codex').classList.add('open'); };
 $('#codexClose').onclick = () => $('#codex').classList.remove('open');
 $('#soundBtn').onclick = toggleSound;
+
+(() => {
+  const card = $('#draftCard'), stage = $('#draftStage'), float = document.querySelector('.draftFloat');
+  if (!card || !stage || !float) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reset = () => { float.style.transform = ''; };
+  card.addEventListener('pointermove', e => {
+    if (reduced || !card.classList.contains('show')) return;
+    const r = stage.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    const ry = Math.max(-2.6, Math.min(2.6, nx * 5.2));
+    const rx = Math.max(-2.1, Math.min(2.1, -ny * 4.2));
+    float.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  });
+  card.addEventListener('pointerleave', reset);
+  window.addEventListener('draft-reset', reset);
+})();
+
 window.addEventListener('resize', () => {
   if (!$('#draftCard').classList.contains('is-hidden')) positionRedCircle();
 });
