@@ -254,39 +254,6 @@ function showChapterCard(ch) {
   openOv($('#chapterCard'));
   chime();
 }
-const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function positionRedCircle() {
-  const strip = $('#draftStrip'), target = $('#draftTitle .target'), svg = $('#redCircle'), ell = $('#redEllipse');
-  if (!strip || !target || !svg || !ell) return;
-  const pr = strip.getBoundingClientRect(), tr = target.getBoundingClientRect();
-  if (!pr.width || !tr.width) return;
-  svg.setAttribute('viewBox', `0 0 ${pr.width} ${pr.height}`);
-  ell.setAttribute('cx', tr.left - pr.left + tr.width / 2);
-  ell.setAttribute('cy', tr.top - pr.top + tr.height / 2);
-  ell.setAttribute('rx', tr.width / 2 + 15);
-  ell.setAttribute('ry', tr.height / 2 + 9);
-}
-function showDraft(beat) {
-  const card = $('#draftCard'), title = $('#draftTitle'), relic = $('#draftRelic');
-  const text = beat.title || '';
-  const idx = text.indexOf('寻佛');
-  if (idx >= 0) {
-    title.innerHTML = `${escapeHTML(text.slice(0, idx))}<span class="target">寻佛</span>${escapeHTML(text.slice(idx + 2))}`;
-  } else {
-    title.textContent = text;
-  }
-  const note = String(beat.note || '').replace(/^导师红笔\s*[:：]\s*/, '');
-  $('#draftNote').textContent = note || '证据？';
-  if (relic) relic.style.transform = 'rotateX(1.2deg) rotateY(-1.4deg)';
-  window.dispatchEvent(new Event('draft-reset'));
-  card.classList.remove('show');
-  void card.offsetWidth;
-  openOv(card);
-  requestAnimationFrame(() => {
-    card.classList.add('show');
-    positionRedCircle();
-  });
-}
 function showMission(m) {
   $('#mPrimary').textContent = m.primary;
   $('#mSecret').textContent = m.secret;
@@ -513,7 +480,7 @@ function beginAt(chapterIndex, beatIndex, savedScene = null) {
     if (ci >= 0) state.layers.splice(ci, 1);
     state.charLayer = null;
   }
-  ['#chapterCard', '#draftCard', '#missionCard', '#labelPanel', '#chapterMenu', '#aboutPanel', '#endScreen'].forEach(sel => closeOv($(sel)));
+  ['#chapterCard', '#missionCard', '#labelPanel', '#chapterMenu', '#aboutPanel', '#endScreen'].forEach(sel => closeOv($(sel)));
   updateTop();
   const beats = CHAPTERS[chapterIndex].beats;
   const beat = beats[beatIndex];
@@ -549,7 +516,6 @@ function showBeat(beat) {
   if (beat.pov) { state.pov = beat.pov; updateTop(); }
 
   if (beat.chapter) { hideDialogue(); showChapterCard(beat.chapter); return; }
-  if (beat.card) { hideDialogue(); showDraft(beat); return; }
   if (beat.mission) { hideDialogue(); showMission(beat.mission); return; }
   if (beat.finalLabel) { hideDialogue(); showFinalLabel(); return; }
   if (beat.end) { hideDialogue(); showEnd(); return; }
@@ -895,11 +861,6 @@ $('#ccNext').onclick = () => {
   beginAt(next, 0);
 };
 $('#missionNext').onclick = () => { closeOv($('#missionCard')); playNext(); };
-$('#draftNext').onclick = () => {
-  $('#draftCard').classList.remove('show');
-  closeOv($('#draftCard'));
-  playNext();
-};
 $('#labelNext').onclick = () => { closeOv($('#labelPanel')); playNext(); };
 $('#resumeBtn').onclick = () => beginStory('resume');
 $('#aboutBtn').onclick = () => openOv($('#aboutPanel'));
@@ -917,27 +878,8 @@ $('#knowChip').onclick = () => { renderCodex($('#knowChip').dataset.k); $('#code
 $('#codexClose').onclick = () => $('#codex').classList.remove('open');
 $('#soundBtn').onclick = toggleSound;
 
-(() => {
-  const card = $('#draftCard'), scene = $('#draftScene'), relic = $('#draftRelic');
-  if (!card || !scene || !relic) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const reset = () => { relic.style.transform = 'rotateX(1.2deg) rotateY(-1.4deg)'; };
-  card.addEventListener('pointermove', e => {
-    if (reduced || !card.classList.contains('show')) return;
-    const r = scene.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width - 0.5;
-    const ny = (e.clientY - r.top) / r.height - 0.5;
-    const ry = Math.max(-5, Math.min(5, nx * 10));
-    const rx = Math.max(-4, Math.min(4, -ny * 8));
-    relic.style.transform = `rotateX(${(1.2 + rx).toFixed(2)}deg) rotateY(${(-1.4 + ry).toFixed(2)}deg)`;
-  });
-  card.addEventListener('pointerleave', reset);
-  window.addEventListener('draft-reset', reset);
-})();
 
-window.addEventListener('resize', () => {
-  if (!$('#draftCard').classList.contains('is-hidden')) positionRedCircle();
-});
+
 
 // 展签卡不再做指针倾斜：持续 transform 会让纸纹在高 DPI 下抖动。
 
@@ -976,7 +918,6 @@ async function boot() {
   updateArchiveCount();
   updateSilk();
   Object.values(CARDS).forEach(c => { const im = new Image(); im.src = `assets/vn/${c.img}.webp`; });
-  { const im = new Image(); im.src = 'assets/vn/prop-draft-desk.webp'; }
   $('#loadText').textContent = '正在展卷…';
   const saved = readSave();
   if (saved) $('#resumeBtn').classList.remove('is-hidden');
