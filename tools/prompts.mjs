@@ -154,6 +154,28 @@ export const JOBS = [
     prompt: '第一人称视角：一只年轻男人的手紧紧握住汉节竹杖，指节用力到发白，袖口是汉代交领深衣的素色麻布；背景透明，只有手与节，边缘干净，无投影；光从左上打来。' + CUT_STYLE
   },
 
+
+  {
+    id: 'prop-paper-label',
+    width: 1600, height: 1000, format: 'jpeg',
+    prompt: 'Macro photograph of a blank sheet of cream-colored archival paper filling the entire frame: visible paper fibers, slight foxing and tiny specks, very subtle creases, flat even lighting. No landscape, no painting, no illustration, no mountains, no clouds, no calligraphy, no text, no border, no desk. Top-down scan, high detail, neutral warm white, only the paper itself.'
+  },
+  {
+    id: 'prop-pen-red',
+    width: 1600, height: 1600, format: 'png', transparent: true,
+    prompt: '一支红色钢笔（或细马克笔）斜放在透明背景上，笔尖朝左下，笔身有使用痕迹与金属笔夹；只有这一支笔，没有人物、没有人手、没有背景；边缘干净，无投影。' + STYLE + '输出为原生 RGBA 透明背景 PNG。'
+  },
+  {
+    id: 'prop-magnifier',
+    width: 1600, height: 1600, format: 'png', transparent: true,
+    prompt: '一把黄铜边框的放大镜，木柄，镜片有轻微反光；只有这一把放大镜，没有人物、没有人手、没有背景；悬浮在透明背景上，边缘干净，无投影；博物馆级质感。' + STYLE + '输出为原生 RGBA 透明背景 PNG。'
+  },
+  {
+    id: 'prop-seal',
+    width: 1200, height: 1200, format: 'png', transparent: true,
+    prompt: '一枚朱红色方形印章印痕，边缘斑驳、缺墨，印面是抽象云纹与回纹（绝对没有可读文字）；只有这一枚印痕，透明背景，边缘干净，无纸面底色。' + STYLE + '输出为原生 RGBA 透明背景 PNG。'
+  },
+
   // ── 角色立绘（透明底，半身） ────────────────────────────────────────
   {
     id: 'char-zhangqian',

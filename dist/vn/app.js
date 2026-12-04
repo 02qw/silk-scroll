@@ -254,11 +254,39 @@ function showChapterCard(ch) {
   openOv($('#chapterCard'));
   chime();
 }
+const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function positionRedCircle() {
+  const card = $('#labelCard'), target = $('#draftTitle .target'), svg = $('#redCircle'), ell = $('#redEllipse');
+  if (!card || !target || !svg || !ell) return;
+  const pr = card.getBoundingClientRect(), tr = target.getBoundingClientRect();
+  if (!pr.width || !tr.width) return;
+  svg.setAttribute('viewBox', `0 0 ${pr.width} ${pr.height}`);
+  ell.setAttribute('cx', tr.left - pr.left + tr.width / 2);
+  ell.setAttribute('cy', tr.top - pr.top + tr.height / 2);
+  ell.setAttribute('rx', tr.width / 2 + 16);
+  ell.setAttribute('ry', tr.height / 2 + 9);
+}
 function showDraft(beat) {
+  const card = $('#draftCard'), title = $('#draftTitle');
   $('#draftKicker').textContent = beat.kicker || '展签草稿';
-  $('#draftTitle').textContent = beat.title || '';
-  $('#draftNote').textContent = beat.note || '';
-  openOv($('#draftCard'));
+  const text = beat.title || '';
+  const idx = text.indexOf('寻佛');
+  if (idx >= 0) {
+    title.innerHTML = `${escapeHTML(text.slice(0, idx))}<span class="target">寻佛</span>${escapeHTML(text.slice(idx + 2))}`;
+  } else {
+    title.textContent = text;
+  }
+  const note = String(beat.note || '').replace(/^导师红笔\s*[:：]\s*/, '');
+  $('#draftNote').textContent = note || '证据？';
+  $('#labelCard').style.setProperty('--rx', '0deg');
+  $('#labelCard').style.setProperty('--ry', '0deg');
+  card.classList.remove('show');
+  void card.offsetWidth;
+  openOv(card);
+  requestAnimationFrame(() => {
+    card.classList.add('show');
+    positionRedCircle();
+  });
 }
 function showMission(m) {
   $('#mPrimary').textContent = m.primary;
@@ -868,7 +896,11 @@ $('#ccNext').onclick = () => {
   beginAt(next, 0);
 };
 $('#missionNext').onclick = () => { closeOv($('#missionCard')); playNext(); };
-$('#draftNext').onclick = () => { closeOv($('#draftCard')); playNext(); };
+$('#draftNext').onclick = () => {
+  $('#draftCard').classList.remove('show');
+  closeOv($('#draftCard'));
+  playNext();
+};
 $('#labelNext').onclick = () => { closeOv($('#labelPanel')); playNext(); };
 $('#resumeBtn').onclick = () => beginStory('resume');
 $('#aboutBtn').onclick = () => openOv($('#aboutPanel'));
@@ -885,6 +917,26 @@ $('#relicPanel').addEventListener('click', e => { if (e.target === $('#relicPane
 $('#knowChip').onclick = () => { renderCodex($('#knowChip').dataset.k); $('#codex').classList.add('open'); };
 $('#codexClose').onclick = () => $('#codex').classList.remove('open');
 $('#soundBtn').onclick = toggleSound;
+
+(() => {
+  const card = $('#draftCard');
+  if (!card) return;
+  card.addEventListener('pointermove', e => {
+    if (!card.classList.contains('show')) return;
+    const paper = $('#labelCard');
+    const r = paper.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    paper.style.setProperty('--ry', `${x * 5}deg`);
+    paper.style.setProperty('--rx', `${-y * 4}deg`);
+  });
+  card.addEventListener('pointerleave', () => {
+    const paper = $('#labelCard');
+    paper.style.setProperty('--rx', '0deg');
+    paper.style.setProperty('--ry', '0deg');
+  });
+  window.addEventListener('resize', () => { if (!$('#draftCard').classList.contains('is-hidden')) positionRedCircle(); });
+})();
 
 (() => {
   const card = $('#relicCard');

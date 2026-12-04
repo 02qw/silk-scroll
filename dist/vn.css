@@ -709,3 +709,113 @@ body.modal #grain{opacity:.03}
 .hotspot .halo{filter:blur(5px)}
 @media (hover:none){.hotspot .halo{opacity:.5;filter:blur(4px)}}
 .buildLine{margin:0 0 10px;font-size:11px;letter-spacing:.18em;color:#7d6a4b}
+
+/* ── 序章展签卡：3D 纸面 + 红笔 + 器物 ───────────────── */
+#draftCard{background:radial-gradient(ellipse at 50% 48%,rgba(24,20,14,.42),rgba(3,6,5,.94) 72%)}
+.draftStage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  perspective:1500px;perspective-origin:50% 45%;padding:24px}
+.draftGlow{position:absolute;width:min(980px,90vw);height:min(620px,64vh);border-radius:50%;
+  background:radial-gradient(ellipse,rgba(242,196,120,.20),rgba(242,196,120,.05) 52%,transparent 72%);
+  filter:blur(38px);pointer-events:none}
+.draftFloat{position:relative;transform-style:preserve-3d;animation:labelFloat 8s ease-in-out infinite alternate}
+@keyframes labelFloat{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+.labelCard{
+  position:relative;width:min(840px,88vw);aspect-ratio:1.62;border-radius:2px;
+  transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  background:#e8dcc0;box-shadow:
+    0 2px 0 rgba(255,250,235,.5) inset,
+    0 45px 90px rgba(0,0,0,.65),
+    0 12px 30px rgba(0,0,0,.45);
+  transition:transform .25s ease-out;
+}
+.labelCard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:2px;
+  box-shadow:inset 0 0 70px rgba(120,80,30,.22),inset 0 0 0 1px rgba(120,92,45,.28)}
+.labelPaperTex{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px;
+  opacity:.92;filter:saturate(.9) contrast(1.02)}
+.labelGrain{position:absolute;inset:0;border-radius:2px;mix-blend-mode:multiply;opacity:.35;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E")}
+.labelHead{position:absolute;left:6.5%;right:6.5%;top:7%;display:flex;justify-content:space-between;
+  font-size:10px;letter-spacing:.28em;color:#7a674a;border-bottom:1px solid rgba(120,92,45,.35);padding-bottom:10px}
+.labelHead span:first-child{letter-spacing:.36em;color:#8a6a35}
+.labelTitle{
+  position:absolute;left:7%;right:7%;top:31%;margin:0;text-align:center;
+  font-family:var(--song);font-size:clamp(22px,2.6vw,38px);line-height:1.55;letter-spacing:.09em;color:#241b12;
+  text-shadow:0 1px 0 rgba(255,250,235,.55);transform:translateZ(26px)
+}
+.labelTitle .target{position:relative;display:inline-block;color:#2a1e12}
+.redCircle{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
+  opacity:0;transform:rotate(-1.4deg);transform-origin:50% 50%}
+.redCircle ellipse{stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
+#draftCard.show .redCircle{opacity:1}
+#draftCard.show .redCircle ellipse{animation:redDraw 1.15s .45s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes redDraw{to{stroke-dashoffset:0}}
+.labelNoteWrap{position:absolute;right:7%;bottom:13%;display:flex;align-items:baseline;gap:9px;
+  color:#a83a2a;transform:rotate(-2.2deg) translateZ(34px);opacity:0}
+#draftCard.show .labelNoteWrap{animation:noteShow .5s .95s ease forwards}
+@keyframes noteShow{from{opacity:0;transform:rotate(-2.2deg) translate(8px,6px)}to{opacity:1;transform:rotate(-2.2deg) translate(0,0)}}
+.labelNoteLabel{font-size:11px;letter-spacing:.2em;color:#b06048}
+.labelNote{font-family:var(--serif);font-size:clamp(18px,2vw,27px);letter-spacing:.08em;
+  border-bottom:2px solid rgba(168,58,42,.55);padding-bottom:3px;white-space:nowrap}
+.noteUnderline{position:absolute;left:0;right:0;bottom:-13px;height:14px;width:100%;overflow:visible}
+.noteUnderline path{fill:none;stroke:#a83a2a;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#draftCard.show .noteUnderline path{animation:redDraw 1s 1.25s ease forwards}
+.labelStamp{position:absolute;right:13%;bottom:30%;width:78px;height:78px;opacity:0;
+  transform:rotate(-9deg) translateZ(30px);pointer-events:none}
+#draftCard.show .labelStamp{animation:stampIn .5s 1.55s ease forwards}
+@keyframes stampIn{from{opacity:0;transform:rotate(-9deg) scale(1.4)}to{opacity:.78;transform:rotate(-9deg) scale(1)}}
+.labelStamp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.55;filter:saturate(.85)}
+.labelStamp span{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;letter-spacing:.16em;
+  color:#8d2f20;font-family:var(--serif);transform:rotate(0deg)}
+.labelPen{position:absolute;width:min(320px,34%);right:-7%;bottom:-9%;transform:rotate(-17deg) translate(40px,30px) translateZ(52px);
+  opacity:0;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45));pointer-events:none}
+#draftCard.show .labelPen{animation:penIn .8s 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes penIn{to{opacity:1;transform:rotate(-17deg) translate(0,0) translateZ(52px)}}
+.labelLens{position:absolute;width:min(180px,20%);left:-5%;top:-6%;transform:rotate(10deg) translate(-30px,-20px) translateZ(64px);
+  opacity:0;filter:drop-shadow(0 16px 16px rgba(0,0,0,.4));pointer-events:none}
+#draftCard.show .labelLens{animation:lensIn .8s 1.28s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes lensIn{to{opacity:.96;transform:rotate(10deg) translate(0,0) translateZ(64px)}}
+.labelSheen{position:absolute;inset:0;border-radius:2px;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:linear-gradient(112deg,transparent 30%,rgba(255,246,220,.55) 47%,rgba(255,246,220,.08) 54%,transparent 64%);
+  transform:translateX(-70%)}
+#draftCard.show .labelSheen{animation:labelSheen 1.6s .35s ease-out forwards}
+@keyframes labelSheen{0%{opacity:0;transform:translateX(-70%)}18%{opacity:.7}100%{opacity:0;transform:translateX(75%)}}
+#draftNext{margin-top:30px;opacity:0;transform:translateY(8px)}
+#draftCard.show #draftNext{animation:noteShow .5s 1.7s ease forwards}
+.draftStage{animation:stageIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stageIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media (max-width:720px){
+  .labelCard{width:92vw;aspect-ratio:1.5}
+  .labelTitle{font-size:clamp(17px,4.6vw,24px);top:30%}
+  .labelHead{font-size:8px;letter-spacing:.18em}
+  .labelNote{font-size:16px}
+  .labelNoteWrap{right:6%;bottom:10%}
+  .labelPen{width:42%;right:-12%;bottom:-8%}
+  .labelLens{width:24%;left:-8%;top:-7%}
+  .labelStamp{width:58px;height:58px;right:10%;bottom:27%}
+  .labelStamp span{font-size:12px}
+  #draftNext{margin-top:20px;padding:10px 30px;font-size:12px}
+}
+
+/* 展签卡：红笔批注移到左下，避开钢笔 */
+.labelNoteWrap{left:7%;right:auto;bottom:12%}
+.labelLens{left:-7%;top:-8%;width:min(170px,18%)}
+@media (max-width:720px){
+  .labelNoteWrap{left:6%;right:auto;bottom:9%}
+  .labelNote{font-size:15px}
+  .labelNoteLabel{font-size:9.5px}
+  .labelLens{width:22%;left:-9%;top:-8%}
+}
+
+/* 展签卡：批注字号与印章对比（覆盖旧 #draftNote 规则） */
+#draftNote{
+  display:inline;border:0;padding:0;font-family:var(--serif);
+  font-size:clamp(18px,2vw,27px);letter-spacing:.08em;color:#a83a2a;line-height:1;
+}
+.labelNoteWrap{gap:10px;align-items:baseline}
+.labelStamp img{opacity:.45}
+.labelStamp span{font-size:17px;color:#7d1f12;letter-spacing:.12em;text-shadow:0 1px 0 rgba(255,250,235,.55)}
+#draftCard.show .labelStamp{animation:stampIn .5s 1.55s ease forwards}
+@keyframes stampIn{from{opacity:0;transform:rotate(-9deg) scale(1.5)}to{opacity:.92;transform:rotate(-9deg) scale(1)}}
+@media (max-width:720px){
+  #draftNote{font-size:16px}
+}

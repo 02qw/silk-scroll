@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1312">
-<meta name="xunfo-build" content="2026-12-04 23:56">
+<meta name="xunfo-build" content="2026-12-05 00:10">
 <title>寻佛西行 · 敦煌绘境</title>
 <meta name="description" content="多视角动画视觉小说：从烽火到佛塔，替张骞走完那条西行路，为莫高窟第323窟写一行展签。">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -57,13 +57,34 @@
 
 <!-- 展签草稿卡 -->
 <div id="draftCard" class="overlay is-hidden">
-  <div class="draftInner">
-    <div class="draftKicker" id="draftKicker">展签草稿</div>
-    <div class="draftPaper">
-      <p id="draftTitle">西汉，张骞奉命到西域寻佛。</p>
-      <span id="draftNote">导师红笔：证据？</span>
+  <div class="draftStage" id="draftStage">
+    <div class="draftGlow" aria-hidden="true"></div>
+    <div class="draftFloat">
+      <div class="labelCard" id="labelCard">
+        <img class="labelPaperTex" src="assets/vn/prop-paper-label.webp" alt="">
+        <div class="labelGrain" aria-hidden="true"></div>
+        <div class="labelHead">
+          <span id="draftKicker">展签草稿</span>
+          <span>第323窟 · 北壁西侧</span>
+        </div>
+        <p class="labelTitle" id="draftTitle"></p>
+        <svg class="redCircle" id="redCircle" preserveAspectRatio="none" aria-hidden="true">
+          <ellipse id="redEllipse" fill="none" stroke="#a83a2a" stroke-width="3" pathLength="1"></ellipse>
+        </svg>
+        <div class="labelNoteWrap">
+          <span class="labelNoteLabel">导师红笔</span>
+          <span class="labelNote" id="draftNote">证据？</span>
+          <svg class="noteUnderline" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <path id="notePath" d="M3 11 C70 3, 190 3, 297 10" pathLength="1"/>
+          </svg>
+        </div>
+        <div class="labelStamp"><img src="assets/vn/prop-seal.webp" alt=""><span>待核</span></div>
+        <img class="labelPen" src="assets/vn/prop-pen-red.webp" alt="">
+        <img class="labelLens" src="assets/vn/prop-magnifier.webp" alt="">
+        <div class="labelSheen" aria-hidden="true"></div>
+      </div>
     </div>
-    <button class="inkBtn" id="draftNext" type="button">继续</button>
+    <button class="inkBtn" id="draftNext" type="button">翻过去</button>
   </div>
 </div>
 
