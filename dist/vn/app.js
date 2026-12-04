@@ -917,26 +917,12 @@ $('#relicPanel').addEventListener('click', e => { if (e.target === $('#relicPane
 $('#knowChip').onclick = () => { renderCodex($('#knowChip').dataset.k); $('#codex').classList.add('open'); };
 $('#codexClose').onclick = () => $('#codex').classList.remove('open');
 $('#soundBtn').onclick = toggleSound;
+window.addEventListener('resize', () => {
+  if (!$('#draftCard').classList.contains('is-hidden')) positionRedCircle();
+});
 
-(() => {
-  const card = $('#draftCard');
-  if (!card) return;
-  card.addEventListener('pointermove', e => {
-    if (!card.classList.contains('show')) return;
-    const paper = $('#labelCard');
-    const r = paper.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    paper.style.setProperty('--ry', `${x * 5}deg`);
-    paper.style.setProperty('--rx', `${-y * 4}deg`);
-  });
-  card.addEventListener('pointerleave', () => {
-    const paper = $('#labelCard');
-    paper.style.setProperty('--rx', '0deg');
-    paper.style.setProperty('--ry', '0deg');
-  });
-  window.addEventListener('resize', () => { if (!$('#draftCard').classList.contains('is-hidden')) positionRedCircle(); });
-})();
+// 展签卡不再做指针倾斜：持续 transform 会让纸纹在高 DPI 下抖动。
+
 
 (() => {
   const card = $('#relicCard');
