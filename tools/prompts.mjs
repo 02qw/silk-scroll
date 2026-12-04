@@ -160,6 +160,13 @@ export const JOBS = [
     width: 1600, height: 1000, format: 'jpeg',
     prompt: 'Macro photograph of a blank sheet of cream-colored archival paper filling the entire frame: visible paper fibers, slight foxing and tiny specks, very subtle creases, flat even lighting. No landscape, no painting, no illustration, no mountains, no clouds, no calligraphy, no text, no border, no desk. Top-down scan, high detail, neutral warm white, only the paper itself.'
   },
+
+  {
+    id: 'prop-draft-desk',
+    width: 1600, height: 1000, format: 'jpeg',
+    prompt: '电影感写实近景：深色木桌上摊开一张空白展签纸，纸面只有极淡的铅笔辅助线，绝对没有任何文字；纸旁一支红色钢笔、一把黄铜放大镜、一盏暖黄台灯；背景是虚化的洞窟壁画与修复工具；暖光、浅景深、纸张纤维与投影清晰；安静、档案感、博物馆修复室；横向构图，纸面居中偏左；不出现任何可读文字。' + STYLE
+  },
+
   {
     id: 'prop-pen-red',
     width: 1600, height: 1600, format: 'png', transparent: true,

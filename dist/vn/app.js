@@ -256,19 +256,18 @@ function showChapterCard(ch) {
 }
 const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function positionRedCircle() {
-  const card = $('#labelCard'), target = $('#draftTitle .target'), svg = $('#redCircle'), ell = $('#redEllipse');
-  if (!card || !target || !svg || !ell) return;
-  const pr = card.getBoundingClientRect(), tr = target.getBoundingClientRect();
+  const strip = $('#draftStrip'), target = $('#draftTitle .target'), svg = $('#redCircle'), ell = $('#redEllipse');
+  if (!strip || !target || !svg || !ell) return;
+  const pr = strip.getBoundingClientRect(), tr = target.getBoundingClientRect();
   if (!pr.width || !tr.width) return;
   svg.setAttribute('viewBox', `0 0 ${pr.width} ${pr.height}`);
   ell.setAttribute('cx', tr.left - pr.left + tr.width / 2);
   ell.setAttribute('cy', tr.top - pr.top + tr.height / 2);
-  ell.setAttribute('rx', tr.width / 2 + 16);
+  ell.setAttribute('rx', tr.width / 2 + 15);
   ell.setAttribute('ry', tr.height / 2 + 9);
 }
 function showDraft(beat) {
-  const card = $('#draftCard'), title = $('#draftTitle');
-  $('#draftKicker').textContent = beat.kicker || '展签草稿';
+  const card = $('#draftCard'), title = $('#draftTitle'), relic = $('#draftRelic');
   const text = beat.title || '';
   const idx = text.indexOf('寻佛');
   if (idx >= 0) {
@@ -278,11 +277,9 @@ function showDraft(beat) {
   }
   const note = String(beat.note || '').replace(/^导师红笔\s*[:：]\s*/, '');
   $('#draftNote').textContent = note || '证据？';
-  $('#labelCard').style.setProperty('--rx', '0deg');
-  $('#labelCard').style.setProperty('--ry', '0deg');
-  card.classList.remove('show');
-  document.querySelector('.draftFloat').style.transform = '';
+  if (relic) relic.style.transform = '';
   window.dispatchEvent(new Event('draft-reset'));
+  card.classList.remove('show');
   void card.offsetWidth;
   openOv(card);
   requestAnimationFrame(() => {
@@ -921,18 +918,18 @@ $('#codexClose').onclick = () => $('#codex').classList.remove('open');
 $('#soundBtn').onclick = toggleSound;
 
 (() => {
-  const card = $('#draftCard'), stage = $('#draftStage'), float = document.querySelector('.draftFloat');
-  if (!card || !stage || !float) return;
+  const card = $('#draftCard'), scene = $('#draftScene'), relic = $('#draftRelic');
+  if (!card || !scene || !relic) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const reset = () => { float.style.transform = ''; };
+  const reset = () => { relic.style.transform = ''; };
   card.addEventListener('pointermove', e => {
     if (reduced || !card.classList.contains('show')) return;
-    const r = stage.getBoundingClientRect();
+    const r = scene.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width - 0.5;
     const ny = (e.clientY - r.top) / r.height - 0.5;
-    const ry = Math.max(-2.6, Math.min(2.6, nx * 5.2));
-    const rx = Math.max(-2.1, Math.min(2.1, -ny * 4.2));
-    float.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    const ry = Math.max(-2.2, Math.min(2.2, nx * 4.4));
+    const rx = Math.max(-1.8, Math.min(1.8, -ny * 3.6));
+    relic.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
   });
   card.addEventListener('pointerleave', reset);
   window.addEventListener('draft-reset', reset);

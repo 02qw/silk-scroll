@@ -828,3 +828,91 @@ body.modal #grain{opacity:.03}
 .draftFloat{will-change:transform;transform-style:preserve-3d;backface-visibility:hidden;transform-origin:50% 50%}
 .draftFloat{transition:transform .16s ease-out}
 @media (prefers-reduced-motion:reduce){.draftFloat{transition:none}}
+
+/* ── 序章展签卡 v3：与文物卡同一套卡片语言 ───────────── */
+#draftCard{background:radial-gradient(ellipse at 50% 45%,rgba(8,14,13,.86),rgba(3,7,6,.97))}
+.draftScene{perspective:1800px;perspective-origin:50% 45%}
+.draftRelic{width:min(1120px,94vw);max-height:88vh;overflow:hidden}
+.draftMedia{min-height:480px}
+.draftMedia img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;transform:scale(1.03)}
+#draftCard.show .draftMedia img{opacity:1;transform:scale(1)}
+.draftMediaGlow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 35% 55%,rgba(255,226,160,.16),transparent 58%),
+             linear-gradient(90deg,transparent 55%,rgba(10,20,18,.92) 100%)}
+.draftMedia .relicNo{z-index:2}
+.draftText{padding:40px clamp(24px,3vw,42px) 28px;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at 80% 0%,rgba(201,162,92,.10),transparent 60%),
+             linear-gradient(180deg,#0e1a18,#0a1211)}
+.draftStrip{position:relative;margin:4px 0 18px;padding:26px 26px 30px;transform:rotate(-1.1deg);
+  background:url("assets/vn/prop-paper-label.webp") center/cover no-repeat;
+  box-shadow:0 24px 50px rgba(0,0,0,.5),0 2px 0 rgba(255,250,235,.4) inset;
+  border:1px solid rgba(120,92,45,.35);color:#241b12}
+.draftStrip::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 50px rgba(120,80,30,.18),inset 0 0 0 1px rgba(120,92,45,.18)}
+.draftSentence{margin:0;text-align:center;font-family:var(--song);
+  font-size:clamp(19px,2.15vw,29px);line-height:1.75;letter-spacing:.06em;color:#241b12;
+  text-shadow:0 1px 0 rgba(255,250,235,.45)}
+.draftSentence .target{position:relative;display:inline-block}
+.redCircle{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
+  opacity:0;transform:rotate(-1.2deg);transform-origin:50% 50%}
+.redCircle ellipse{stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
+#draftCard.show .redCircle{opacity:1}
+#draftCard.show .redCircle ellipse{animation:redDraw 1.1s .35s cubic-bezier(.4,0,.2,1) forwards}
+.draftMentor{position:relative;display:flex;align-items:baseline;gap:9px;justify-content:flex-end;
+  margin-top:20px;color:#a83a2a;opacity:0;transform:rotate(-2deg) translateY(6px)}
+#draftCard.show .draftMentor{animation:mentorIn .55s .85s ease forwards}
+@keyframes mentorIn{to{opacity:1;transform:rotate(-2deg) translateY(0)}}
+.mentorLabel{font-size:10px;letter-spacing:.2em;color:#b06048;font-family:var(--serif)}
+.mentorNote{font-family:"STXingkai","华文行楷","STXingkai SC","KaiTi",var(--serif);
+  font-size:clamp(26px,3.1vw,42px);line-height:1;letter-spacing:.04em;color:#a83a2a;
+  border-bottom:2px solid rgba(168,58,42,.55);padding-bottom:2px;white-space:nowrap;transform:rotate(-1deg)}
+.mentorLine{position:absolute;right:4px;bottom:-12px;width:62%;height:12px;overflow:visible}
+.mentorLine path{fill:none;stroke:#a83a2a;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#draftCard.show .mentorLine path{animation:redDraw .9s 1.15s ease forwards}
+.draftStamp{position:absolute;right:14px;bottom:12px;padding:6px 8px;border:1.5px solid rgba(168,58,42,.75);
+  color:#8d2f20;font-family:var(--serif);font-size:11px;letter-spacing:.18em;line-height:1.25;
+  writing-mode:vertical-rl;text-orientation:upright;transform:rotate(-8deg);opacity:0}
+#draftCard.show .draftStamp{animation:stampIn .45s 1.4s ease forwards}
+.draftFoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-top:14px;border-top:1px solid rgba(201,162,92,.18)}
+.draftFoot span{font-size:10px;letter-spacing:.22em;color:var(--muted)}
+#draftNext{padding:10px 26px;font-size:12px;letter-spacing:.24em;opacity:0}
+#draftCard.show #draftNext{animation:mentorIn .4s 1.5s ease forwards}
+@media (max-width:720px){
+  .draftRelic{grid-template-columns:1fr;width:94vw;max-height:92vh;overflow:auto}
+  .draftMedia{height:30vh;min-height:0}
+  .draftText{padding:22px 20px 20px}
+  .draftStrip{padding:18px 16px 22px;transform:rotate(-.6deg)}
+  .draftSentence{font-size:17px;line-height:1.7}
+  .mentorNote{font-size:28px}
+  .mentorLabel{font-size:9px}
+  .draftFoot{flex-direction:column;align-items:flex-start;gap:12px}
+  #draftNext{width:100%}
+}
+
+/* 手写体覆盖旧 #draftNote 字号 */
+#draftNote{
+  font-family:"STXingkai","华文行楷","STXingkai SC","KaiTi",var(--serif);
+  font-size:clamp(26px,3.1vw,42px);line-height:1;border:0;padding-bottom:2px;
+}
+@media (max-width:720px){#draftNote{font-size:26px}}
+
+/* 展签卡 v3 修正：句子的颜色/字号覆盖 .relicText p；印章移到左下 */
+.relicText .draftSentence{
+  margin:0;color:#241b12;font-size:clamp(19px,2.15vw,29px);line-height:1.75;
+  letter-spacing:.06em;text-align:center;overflow:visible;text-shadow:0 1px 0 rgba(255,250,235,.45)
+}
+.draftText{justify-content:center}
+.draftFoot{margin-top:24px}
+.draftStamp{left:14px;right:auto;bottom:10px;top:auto;font-size:10px;padding:5px 7px}
+@media (max-width:720px){
+  .relicText .draftSentence{font-size:17px;line-height:1.7}
+}
+
+/* 展签卡：让句子在桌面端一行收住，避免句号掉行 */
+.draftStrip{padding:22px 20px 26px}
+.relicText .draftSentence{font-size:clamp(17px,1.85vw,25px);letter-spacing:.05em;line-height:1.65}
+@media (max-width:720px){
+  .draftStrip{padding:16px 14px 20px}
+  .relicText .draftSentence{font-size:16px;letter-spacing:.03em}
+}
