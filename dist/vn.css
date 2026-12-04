@@ -708,3 +708,4 @@ body.modal #grain{opacity:.03}
 @media (hover:none){.hotspot .halo{opacity:.38}}
 .hotspot .halo{filter:blur(5px)}
 @media (hover:none){.hotspot .halo{opacity:.5;filter:blur(4px)}}
+.buildLine{margin:0 0 10px;font-size:11px;letter-spacing:.18em;color:#7d6a4b}

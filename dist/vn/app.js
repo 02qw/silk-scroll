@@ -930,4 +930,7 @@ async function boot() {
 
 window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS, CARDS, openRelic, audio: () => ({ current: currentMusic, loaded: [...musicEls.keys()] }) };
 
+$('#buildLine').textContent = '构建 ' + (document.querySelector('meta[name="xunfo-build"]')?.content || 'dev');
+console.info('[寻佛西行] build', document.querySelector('meta[name="xunfo-build"]')?.content || 'dev');
+
 boot();
