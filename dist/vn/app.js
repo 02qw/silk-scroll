@@ -277,7 +277,7 @@ function showDraft(beat) {
   }
   const note = String(beat.note || '').replace(/^导师红笔\s*[:：]\s*/, '');
   $('#draftNote').textContent = note || '证据？';
-  if (relic) relic.style.transform = '';
+  if (relic) relic.style.transform = 'rotateX(1.2deg) rotateY(-1.4deg)';
   window.dispatchEvent(new Event('draft-reset'));
   card.classList.remove('show');
   void card.offsetWidth;
@@ -921,15 +921,15 @@ $('#soundBtn').onclick = toggleSound;
   const card = $('#draftCard'), scene = $('#draftScene'), relic = $('#draftRelic');
   if (!card || !scene || !relic) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const reset = () => { relic.style.transform = ''; };
+  const reset = () => { relic.style.transform = 'rotateX(1.2deg) rotateY(-1.4deg)'; };
   card.addEventListener('pointermove', e => {
     if (reduced || !card.classList.contains('show')) return;
     const r = scene.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width - 0.5;
     const ny = (e.clientY - r.top) / r.height - 0.5;
-    const ry = Math.max(-2.2, Math.min(2.2, nx * 4.4));
-    const rx = Math.max(-1.8, Math.min(1.8, -ny * 3.6));
-    relic.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    const ry = Math.max(-5, Math.min(5, nx * 10));
+    const rx = Math.max(-4, Math.min(4, -ny * 8));
+    relic.style.transform = `rotateX(${(1.2 + rx).toFixed(2)}deg) rotateY(${(-1.4 + ry).toFixed(2)}deg)`;
   });
   card.addEventListener('pointerleave', reset);
   window.addEventListener('draft-reset', reset);
@@ -976,6 +976,7 @@ async function boot() {
   updateArchiveCount();
   updateSilk();
   Object.values(CARDS).forEach(c => { const im = new Image(); im.src = `assets/vn/${c.img}.webp`; });
+  { const im = new Image(); im.src = 'assets/vn/prop-draft-desk.webp'; }
   $('#loadText').textContent = '正在展卷…';
   const saved = readSave();
   if (saved) $('#resumeBtn').classList.remove('is-hidden');

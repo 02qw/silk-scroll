@@ -916,3 +916,23 @@ body.modal #grain{opacity:.03}
   .draftStrip{padding:16px 14px 20px}
   .relicText .draftSentence{font-size:16px;letter-spacing:.03em}
 }
+
+/* 展签卡 v4：整卡一次出现，不做逐件延迟；保留明显的 3D 倾斜与分层 */
+#draftCard{animation:none!important}
+.draftRelic{
+  transform:rotateX(1.2deg) rotateY(-1.4deg);transform-style:preserve-3d;
+  transition:transform .18s ease-out;will-change:transform
+}
+.draftStrip{transform:rotate(-1.1deg) translateZ(28px)}
+.draftStamp{transform:rotate(-8deg) translateZ(36px)}
+.draftMedia img{opacity:1!important;transition:none!important;animation:none!important}
+#draftCard .redCircle{opacity:1!important}
+#draftCard .redCircle ellipse{animation:none!important;stroke-dashoffset:0!important}
+#draftCard .draftMentor{opacity:1!important;transform:rotate(-2deg)!important;animation:none!important}
+#draftCard .mentorLine path{animation:none!important;stroke-dashoffset:0!important}
+#draftCard .draftStamp{opacity:.9!important;animation:none!important}
+#draftCard #draftNext{opacity:1!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.draftRelic{transition:none}}
+#draftCard .draftScene{animation:none!important}
+#draftCard .draftText,#draftCard .relicText{animation:none!important}
+#draftCard .relicText p{animation:none!important}
