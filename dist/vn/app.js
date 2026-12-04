@@ -7,7 +7,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const mobile = () => window.innerWidth <= 720;
 const url = id => `assets/vn/${id}.webp`;
 
-const MODES = { ink: 1, silk: 2, fresco: 3, gold: 4, fade: 5, push: 6 };
+const MODES = { cut: 0, ink: 1, silk: 2, fresco: 3, gold: 4, fade: 5, push: 6 };
 const ROLES = {
   zhangqian: '汉使', keeper: '掌灯人', envoy: '执节郎', guide: '向导', monk: '老僧',
   emperor: '天子', king: '大月氏王', veteran: '戍卒', you: '', narrator: ''
@@ -103,7 +103,8 @@ function setScenery(def, key, mode = 'ink') {
   state.charLayer = null;
   state.charTarget = 0;
   state.sceneId = key;
-  renderer.setScene(layers, { mode: MODES[mode] ?? 1, duration: mode === 'push' ? 1.9 : 1.35 });
+  const dur = mode === 'cut' ? 0.45 : mode === 'push' ? 1.9 : 1.35;
+  renderer.setScene(layers, { mode: MODES[mode] ?? 1, duration: dur });
   renderer.setMood(MOODS[key] || MOODS.mural);
   setAmbience(key);
   playMusic(MUSIC_SCENE[key] || 'guqin');
@@ -137,9 +138,11 @@ function showChar(key) {
   const layer = {
     id: ch.asset,
     z: -2.0,
-    scale: mobile() ? .8 : .88,
+    scale: mobile() ? .7 : .88,
     cx: (ch.side === 'left' ? -1 : 1) * (mobile() ? .18 : .36),
     cy: -.3,
+    _ndcX: mobile() ? 0 : (ch.side === 'left' ? -1 : 1) * .33,
+    _ndcY: mobile() ? -.27 : -.34,
     alpha: 0,
     glow: 1.0
   };
@@ -810,7 +813,11 @@ function frame(now) {
   if (state.charLayer) {
     const layer = state.charLayer;
     layer.alpha += (state.charTarget - layer.alpha) * Math.min(1, dt * 5.5);
-    layer.cy = -.3 + (1 - layer.alpha) * .025;
+    // 屏幕锚定：相机推拉时立绘不跟着上下漂；只保留极小的呼吸
+    if (renderer.unproject && layer._ndcX !== undefined) {
+      const p = renderer.unproject(layer._ndcX, layer._ndcY + Math.sin(now * 0.0009) * 0.0035, layer.z);
+      if (p) { layer.cx = p.x; layer.cy = p.y; }
+    }
     if (state.charTarget === 0 && layer.alpha < .02) {
       const i = state.layers.indexOf(layer);
       if (i >= 0) state.layers.splice(i, 1);

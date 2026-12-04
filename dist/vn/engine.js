@@ -509,6 +509,22 @@ export function createRenderer(canvas) {
       if (layer) layer.alpha = alpha;
     },
     setOpts(opts) { Object.assign(state.opts, opts); },
+    unproject(nx, ny, planeZ) {
+      const cam = state.lastCam;
+      if (!cam) return null;
+      const th = Math.tan((cam.fov * Math.PI) / 360);
+      const aspect = state.aspect;
+      let dx = nx * th * aspect, dy = ny * th, dz = -1;
+      let c = Math.cos(cam.pitch), s = Math.sin(cam.pitch);
+      let ty = c * dy - s * dz; dz = s * dy + c * dz; dy = ty;
+      c = Math.cos(cam.yaw); s = Math.sin(cam.yaw);
+      let tx = c * dx + s * dz; dz = -s * dx + c * dz; dx = tx;
+      c = Math.cos(cam.roll); s = Math.sin(cam.roll);
+      tx = c * dx - s * dy; dy = s * dx + c * dy; dx = tx;
+      const t = (planeZ - cam.z) / dz;
+      if (t <= 0) return null;
+      return { x: cam.x + dx * t, y: cam.y + dy * t, z: planeZ };
+    },
     project(ref, u, v) {
       const cam = state.lastCam;
       let layer = null;
@@ -560,9 +576,9 @@ export function createRenderer(canvas) {
       const idle = state.time;
       const cam = {
         ...state.camera,
-        x: state.camera.x + state.dmouse.x * 0.035 + Math.sin(idle * 0.17) * 0.0045,
-        y: state.camera.y + state.dmouse.y * 0.022 + Math.cos(idle * 0.13) * 0.003,
-        yaw: state.camera.yaw + state.dmouse.x * 0.008 + Math.sin(idle * 0.11) * 0.0012,
+        x: state.camera.x + state.dmouse.x * 0.03 + Math.sin(idle * 0.17) * 0.003,
+        y: state.camera.y + state.dmouse.y * 0.018 + Math.cos(idle * 0.13) * 0.0018,
+        yaw: state.camera.yaw + state.dmouse.x * 0.006 + Math.sin(idle * 0.11) * 0.0008,
         pitch: state.camera.pitch + state.dmouse.y * 0.006
       };
       state.lastCam = cam;

@@ -54,7 +54,7 @@ def convert(path: Path) -> tuple[int, int, int]:
 def main() -> None:
     files = sorted(
         p for p in RAW.iterdir()
-        if p.suffix.lower() in (".png", ".jpg", ".jpeg") and not p.stem.startswith("contact")
+        if p.suffix.lower() in (".png", ".jpg", ".jpeg") and not p.stem.startswith(("contact", "cards-", "inserts"))
     )
     if not files:
         print("没有原图")
