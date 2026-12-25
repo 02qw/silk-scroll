@@ -1,6 +1,7 @@
 import { createRenderer } from './engine.js';
 import { CHAPTERS, SCENES, CAMS, CHARACTERS, KNOWLEDGE, TOTAL_KNOWLEDGE } from './story.js';
 import { CARDS, SCENE_HOTSPOTS, CARD_TOTAL } from './hotspots.js';
+import { SHOP_ITEMS } from './rewards.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -83,6 +84,165 @@ function readSave() {
     if (!s || typeof s.c !== 'number') return null;
     return s;
   } catch { return null; }
+}
+
+
+// ── 隐藏积分彩蛋 ──────────────────────────────────────
+const REWARDS_KEY = 'xunfo.rewards.v1';
+const CHAPTER_POINTS = 10;
+const CARD_POINTS = 5;
+const rewards = { points: 0, chapters: {}, cards: {}, owned: {}, ended: false };
+
+function saveRewards() {
+  try {
+    localStorage.setItem(REWARDS_KEY, JSON.stringify({
+      points: rewards.points, chapters: rewards.chapters, cards: rewards.cards,
+      owned: rewards.owned, ended: rewards.ended
+    }));
+  } catch {}
+}
+
+function loadRewards() {
+  let raw = null;
+  try { raw = localStorage.getItem(REWARDS_KEY); } catch {}
+  if (raw) {
+    try {
+      const r = JSON.parse(raw);
+      if (r && typeof r === 'object') {
+        rewards.points = Math.max(0, r.points | 0);
+        rewards.chapters = r.chapters && typeof r.chapters === 'object' ? r.chapters : {};
+        rewards.cards = r.cards && typeof r.cards === 'object' ? r.cards : {};
+        rewards.owned = r.owned && typeof r.owned === 'object' ? r.owned : {};
+        rewards.ended = !!r.ended;
+      }
+    } catch {}
+    return;
+  }
+  // 首次启用：旧存档里已经收录的图录，按首次阅读一次性回填
+  const saved = readSave();
+  if (saved && Array.isArray(saved.r)) {
+    for (const key of saved.r) {
+      if (CARDS[key] && !rewards.cards[key]) {
+        rewards.cards[key] = true;
+        rewards.points += CARD_POINTS;
+      }
+    }
+    if (Object.keys(rewards.cards).length) saveRewards();
+  }
+}
+
+function awardChapter(id) {
+  if (!id || rewards.chapters[id]) return;
+  rewards.chapters[id] = true;
+  rewards.points += CHAPTER_POINTS;
+  saveRewards();
+}
+
+function awardCard(id) {
+  if (!id || !CARDS[id] || rewards.cards[id]) return;
+  rewards.cards[id] = true;
+  rewards.points += CARD_POINTS;
+  saveRewards();
+}
+
+function markEnded() {
+  if (rewards.ended) return;
+  rewards.ended = true;
+  saveRewards();
+  updateRewardEntry();
+}
+
+function updateRewardEntry() {
+  const seal = $('#rewardSeal');
+  if (seal) seal.classList.toggle('is-hidden', !rewards.ended);
+}
+
+function renderReward() {
+  if (!rewards.ended) return;
+  const chapterCount = CHAPTERS.filter(c => rewards.chapters[c.id]).length;
+  const cardCount = Object.keys(rewards.cards).filter(k => CARDS[k]).length;
+  $('#rewardPoints').textContent = rewards.points;
+  $('#rewardChapters').textContent = chapterCount;
+  $('#rewardCards').textContent = cardCount;
+  const left = CARD_TOTAL - cardCount;
+  $('#rewardHint').textContent = left > 0
+    ? `还有 ${left} 张场景图录没读。重复走章节不会再加分。`
+    : '所有场景图录都读过了，藏礼已尽数找回。';
+}
+
+function openRewardMenu() {
+  if (!rewards.ended) return;
+  renderReward();
+  openOv($('#rewardPanel'));
+}
+
+function renderShop() {
+  if (!rewards.ended) return;
+  $('#shopPoints').textContent = rewards.points;
+  const grid = $('#shopGrid');
+  if (!grid) return;
+  grid.innerHTML = SHOP_ITEMS.map(item => {
+    const owned = !!rewards.owned[item.id];
+    const short = !owned && rewards.points < item.cost;
+    const tierName = item.tier === 'low' ? '案头小礼' : '敦煌珍藏';
+    const label = owned ? '已兑换' : short ? `还差 ${item.cost - rewards.points} 分` : '兑换';
+    return `<article class="shopItem${owned ? ' owned' : ''}" data-id="${item.id}">
+      <div class="shopThumb">
+        <img loading="lazy" src="${url(item.img)}" alt="${item.name}">
+        <span class="shopTier ${item.tier}">${tierName}</span>
+      </div>
+      <div class="shopInfo">
+        <div class="shopName">${item.name}</div>
+        <div class="shopSub">${item.sub}</div>
+        <div class="shopRow">
+          <span class="shopCost">${item.cost}<small>积分</small></span>
+          <button class="shopBuy" type="button" data-buy="${item.id}" ${owned || short ? 'disabled' : ''}>${label}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  $$('#shopGrid [data-buy]').forEach(btn => btn.addEventListener('click', () => redeemItem(btn.dataset.buy)));
+}
+
+function redeemItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (!item || rewards.owned[id] || rewards.points < item.cost) return;
+  rewards.owned[id] = true;
+  rewards.points -= item.cost;
+  saveRewards();
+  renderShop();
+  renderReward();
+  toast(`已兑换 · ${item.name} · 余 ${rewards.points} 积分`);
+}
+
+function openShop() {
+  if (!rewards.ended) return;
+  closeOv($('#rewardPanel'));
+  renderShop();
+  openOv($('#shopOverlay'));
+}
+
+function closeShop() {
+  closeOv($('#shopOverlay'));
+  if (rewards.ended) { renderReward(); openOv($('#rewardPanel')); }
+}
+
+function returnToTitle() {
+  closeOv($('#endScreen'));
+  closeOv($('#chapterMenu'));
+  closeOv($('#rewardPanel'));
+  closeOv($('#shopOverlay'));
+  hide($('#dialogue'));
+  hide($('#choices'));
+  hide($('#topbar'));
+  $('#topbar').classList.remove('show');
+  state.started = false;
+  state.ended = true;
+  const title = $('#titleScreen');
+  title.classList.remove('is-hidden');
+  title.classList.remove('fade');
+  $('#resumeBtn').classList.add('is-hidden');
+  updateRewardEntry();
 }
 
 // ── 覆盖层 ────────────────────────────────────────────
@@ -273,6 +433,8 @@ function updateMissionTag() {
   $('b', tag).textContent = state.flags.missionText || '联络大月氏';
 }
 function showEnd() {
+  awardChapter(CHAPTERS[state.chapter]?.id);
+  markEnded();
   state.ended = true;
   playMusic('desert');
   $('#endK').textContent = state.knowledge.size;
@@ -342,6 +504,7 @@ function openRelic(key) {
   $('#archive').classList.remove('open');
   $('#codex').classList.remove('open');
   state.collected.add(key);
+  awardCard(key);
   updateArchiveCount();
   save();
   setRelicImage(`assets/vn/${c.img}.webp`);
@@ -856,6 +1019,7 @@ $('#startBtn').onclick = () => { resetState(); beginStory('new'); };
 $('#restartBtn').onclick = () => { closeOv($('#endScreen')); resetState(); beginStory('new'); };
 $('#ccNext').onclick = () => {
   closeOv($('#chapterCard'));
+  awardChapter(CHAPTERS[state.chapter]?.id);
   const next = state.chapter + 1;
   if (next >= CHAPTERS.length) return showEnd();
   beginAt(next, 0);
@@ -869,6 +1033,11 @@ $('#menuBtn').onclick = () => { renderMenu(); openOv($('#chapterMenu')); };
 $('#menuBtnTop').onclick = () => { renderMenu(); openOv($('#chapterMenu')); };
 $('#menuClose').onclick = () => closeOv($('#chapterMenu'));
 $('#endMenuBtn').onclick = () => { closeOv($('#endScreen')); renderMenu(); openOv($('#chapterMenu')); };
+$('#toTitleBtn').onclick = returnToTitle;
+$('#rewardSeal').onclick = openRewardMenu;
+$('#rewardClose').onclick = () => closeOv($('#rewardPanel'));
+$('#openShopBtn').onclick = openShop;
+$('#shopClose').onclick = closeShop;
 $('#codexBtn').onclick = () => { renderCodex(); $('#codex').classList.add('open'); };
 $('#archiveBtn').onclick = () => { renderArchive(); $('#archive').classList.add('open'); };
 $('#archiveClose').onclick = () => $('#archive').classList.remove('open');
@@ -918,6 +1087,8 @@ async function boot() {
   updateArchiveCount();
   updateSilk();
   Object.values(CARDS).forEach(c => { const im = new Image(); im.src = `assets/vn/${c.img}.webp`; });
+  loadRewards();
+  updateRewardEntry();
   $('#loadText').textContent = '正在展卷…';
   const saved = readSave();
   if (saved) $('#resumeBtn').classList.remove('is-hidden');
@@ -926,7 +1097,7 @@ async function boot() {
   updateTop();
 }
 
-window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS, CARDS, openRelic, audio: () => ({ current: currentMusic, loaded: [...musicEls.keys()] }) };
+window.__VN = { state, advance, beginAt, showBeat, renderer, CHAPTERS, CARDS, openRelic, rewards, openRewardMenu, openShop, returnToTitle, audio: () => ({ current: currentMusic, loaded: [...musicEls.keys()] }) };
 
 $('#buildLine').textContent = '构建 ' + (document.querySelector('meta[name="xunfo-build"]')?.content || 'dev');
 console.info('[寻佛西行] build', document.querySelector('meta[name="xunfo-build"]')?.content || 'dev');

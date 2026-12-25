@@ -936,3 +936,115 @@ body.modal #grain{opacity:.03}
 #draftCard .draftScene{animation:none!important}
 #draftCard .draftText,#draftCard .relicText{animation:none!important}
 #draftCard .relicText p{animation:none!important}
+
+/* ── 隐藏积分彩蛋：卷首礼印 / 藏礼菜单 / 积分商城 ───────── */
+.rewardSeal{
+  position:absolute;right:clamp(18px,3.6vw,48px);bottom:clamp(18px,3.6vw,48px);
+  width:42px;height:42px;display:grid;place-items:center;z-index:2;
+  font-family:var(--serif);font-size:21px;line-height:1;color:rgba(235,186,152,.55);
+  border:1px solid rgba(165,71,47,.4);background:rgba(84,24,16,.16);border-radius:2px;
+  opacity:.16;box-shadow:0 0 20px rgba(165,71,47,.06);
+  transition:opacity .4s ease,background .4s ease,color .4s ease,transform .4s ease,box-shadow .4s ease;
+}
+.rewardSeal:hover,.rewardSeal:focus-visible{
+  opacity:.95;color:#f3d7b2;border-color:rgba(226,196,137,.7);
+  background:rgba(110,30,19,.6);transform:translateY(-2px) rotate(-2deg);
+  box-shadow:0 14px 32px rgba(0,0,0,.45),0 0 30px rgba(201,162,92,.18);
+}
+.rewardBox{
+  position:relative;width:min(520px,92vw);padding:38px 32px 30px;text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(201,162,92,.14),transparent 58%),
+    linear-gradient(180deg,rgba(16,28,25,.98),rgba(8,15,13,.99));
+  border:1px solid rgba(201,162,92,.42);
+  box-shadow:0 46px 110px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,246,220,.05);
+}
+.rewardBox::before,.rewardBox::after{
+  content:"";position:absolute;width:22px;height:22px;border:1px solid rgba(201,162,92,.6);pointer-events:none;
+}
+.rewardBox::before{left:10px;top:10px;border-right:0;border-bottom:0}
+.rewardBox::after{right:10px;bottom:10px;border-left:0;border-top:0}
+.rewardBox .mKicker{text-align:center}
+.rewardBox h2{font-size:clamp(26px,3vw,34px);letter-spacing:.24em;margin:0 0 10px;color:var(--paper);font-weight:400}
+.rewardPoints{display:flex;justify-content:center;align-items:baseline;gap:8px;margin:16px 0 8px}
+.rewardPoints b{font-family:var(--song);font-size:clamp(46px,6vw,64px);font-weight:400;line-height:1;color:var(--gold-soft);letter-spacing:.03em}
+.rewardPoints span{font-size:11px;letter-spacing:.34em;color:var(--muted)}
+.rewardStats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:14px 0 4px;
+  font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.rewardStats b{color:var(--gold-soft);font-weight:400}
+.rewardHint{font-size:11px;line-height:1.9;letter-spacing:.12em;color:#9d8f73;margin:16px 0 0;min-height:2.4em}
+.rewardBtns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.rewardBtns .inkBtn{padding:10px 26px;font-size:12px;letter-spacing:.22em}
+
+#shopOverlay{z-index:68}
+.shopBox{
+  width:min(1180px,94vw);max-height:90vh;display:flex;flex-direction:column;
+  padding:26px 26px 18px;
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(201,162,92,.1),transparent 55%),
+    linear-gradient(180deg,rgba(15,27,24,.98),rgba(7,14,12,.99));
+  border:1px solid rgba(201,162,92,.42);
+  box-shadow:0 50px 120px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,246,220,.05);
+}
+.shopHead{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.shopHead .mKicker{text-align:left;margin-bottom:5px}
+.shopHead h2{margin:0;text-align:left;font-size:clamp(24px,2.6vw,32px);letter-spacing:.22em;color:var(--paper);font-weight:400}
+.shopBalance{margin-left:auto;font-size:11px;letter-spacing:.2em;color:var(--muted);display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.shopBalance b{font-family:var(--song);font-size:28px;font-weight:400;color:var(--gold-soft);line-height:1}
+.shopHead .inkBtn{padding:8px 20px;font-size:11px;letter-spacing:.2em}
+.shopNote{font-size:11px;line-height:1.8;letter-spacing:.1em;color:#9d8f73;margin:12px 0 16px;border-top:1px solid rgba(201,162,92,.16);padding-top:12px}
+.shopGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;overflow:auto;padding:2px 4px 12px;min-height:0}
+.shopItem{
+  display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(201,162,92,.22);
+  background:linear-gradient(180deg,rgba(18,32,28,.95),rgba(10,19,17,.97));
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.shopItem:hover{transform:translateY(-2px);border-color:rgba(201,162,92,.5);box-shadow:0 18px 38px rgba(0,0,0,.4)}
+.shopThumb{position:relative;aspect-ratio:1;overflow:hidden;background:#0a1211}
+.shopThumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease}
+.shopItem:hover .shopThumb img{transform:scale(1.04)}
+.shopTier{
+  position:absolute;left:9px;top:9px;padding:3px 7px;font-size:9px;letter-spacing:.16em;
+  color:var(--gold-soft);background:rgba(8,14,13,.72);border:1px solid rgba(201,162,92,.4);
+}
+.shopTier.high{color:#e7b18a;border-color:rgba(165,71,47,.62)}
+.shopInfo{padding:11px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.shopName{font-size:13.5px;letter-spacing:.08em;color:var(--paper);line-height:1.5}
+.shopSub{font-size:10px;letter-spacing:.1em;color:#9d8f73;min-height:1.4em}
+.shopRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
+.shopCost{font-family:var(--song);font-size:17px;color:var(--gold-soft);white-space:nowrap}
+.shopCost small{font-family:var(--serif);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-left:2px}
+.shopBuy{
+  font-size:10px;letter-spacing:.1em;padding:6px 9px;white-space:nowrap;
+  color:var(--paper);background:rgba(201,162,92,.12);border:1px solid rgba(201,162,92,.45);
+  transition:background .2s ease;
+}
+.shopBuy:hover:not(:disabled){background:rgba(201,162,92,.26)}
+.shopBuy:disabled{opacity:.38;cursor:default}
+.shopItem.owned{border-color:rgba(201,162,92,.32)}
+.shopItem.owned .shopThumb img{filter:grayscale(.35) brightness(.78)}
+.shopItem.owned .shopBuy{opacity:.7}
+@media (max-width:1050px){.shopGrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:720px){
+  .rewardSeal{width:34px;height:34px;font-size:17px;right:14px;bottom:14px}
+  .rewardBox{padding:30px 20px 24px}
+  .rewardBtns .inkBtn{padding:9px 20px;font-size:11px}
+  .shopBox{width:94vw;max-height:92vh;padding:18px 14px 12px}
+  .shopHead{gap:10px}
+  .shopHead h2{font-size:22px}
+  .shopBalance b{font-size:22px}
+  .shopNote{font-size:10px;margin:10px 0 12px;padding-top:10px}
+  .shopGrid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .shopInfo{padding:9px 9px 10px}
+  .shopName{font-size:12px}
+  .shopSub{font-size:9px}
+  .shopCost{font-size:14px}
+  .shopBuy{font-size:9px;padding:5px 6px}
+}
+#rewardPanel{background:radial-gradient(ellipse at 50% 40%,rgba(10,18,16,.9),rgba(4,8,7,.985))}
+#shopOverlay{background:radial-gradient(ellipse at 50% 40%,rgba(10,18,16,.92),rgba(4,8,7,.99))}
+.shopThumb{flex:0 0 auto}
+.shopThumb img{position:absolute;inset:0}
+.shopGrid{align-content:start}
+.shopGrid{grid-auto-rows:max-content}
+.shopItem{min-height:max-content}

@@ -155,34 +155,6 @@ export const JOBS = [
   },
 
 
-  {
-    id: 'prop-paper-label',
-    width: 1600, height: 1000, format: 'jpeg',
-    prompt: 'Macro photograph of a blank sheet of cream-colored archival paper filling the entire frame: visible paper fibers, slight foxing and tiny specks, very subtle creases, flat even lighting. No landscape, no painting, no illustration, no mountains, no clouds, no calligraphy, no text, no border, no desk. Top-down scan, high detail, neutral warm white, only the paper itself.'
-  },
-
-  {
-    id: 'prop-draft-desk',
-    width: 1600, height: 1000, format: 'jpeg',
-    prompt: '电影感写实近景：深色木桌上摊开一张空白展签纸，纸面只有极淡的铅笔辅助线，绝对没有任何文字；纸旁一支红色钢笔、一把黄铜放大镜、一盏暖黄台灯；背景是虚化的洞窟壁画与修复工具；暖光、浅景深、纸张纤维与投影清晰；安静、档案感、博物馆修复室；横向构图，纸面居中偏左；不出现任何可读文字。' + STYLE
-  },
-
-  {
-    id: 'prop-pen-red',
-    width: 1600, height: 1600, format: 'png', transparent: true,
-    prompt: '一支红色钢笔（或细马克笔）斜放在透明背景上，笔尖朝左下，笔身有使用痕迹与金属笔夹；只有这一支笔，没有人物、没有人手、没有背景；边缘干净，无投影。' + STYLE + '输出为原生 RGBA 透明背景 PNG。'
-  },
-  {
-    id: 'prop-magnifier',
-    width: 1600, height: 1600, format: 'png', transparent: true,
-    prompt: '一把黄铜边框的放大镜，木柄，镜片有轻微反光；只有这一把放大镜，没有人物、没有人手、没有背景；悬浮在透明背景上，边缘干净，无投影；博物馆级质感。' + STYLE + '输出为原生 RGBA 透明背景 PNG。'
-  },
-  {
-    id: 'prop-seal',
-    width: 1200, height: 1200, format: 'png', transparent: true,
-    prompt: '一枚朱红色方形印章印痕，边缘斑驳、缺墨，印面是抽象云纹与回纹（绝对没有可读文字）；只有这一枚印痕，透明背景，边缘干净，无纸面底色。' + STYLE + '输出为原生 RGBA 透明背景 PNG。'
-  },
-
   // ── 角色立绘（透明底，半身） ────────────────────────────────────────
   {
     id: 'char-zhangqian',
@@ -383,7 +355,70 @@ export const JOBS = [
     id: 'fx-fresco',
     ...BG,
     prompt: '斑驳的土红色壁画墙面极近特写：矿物颜料层的裂纹、剥落、细颗粒与金箔残屑；暖土红与石绿交叠；古老、干燥、有触感；不出现任何图案与文字。' + STYLE
-  }
+  },
+  // ── 积分商城 · 文创商品（1:1） ─────────────────────────────────────
+  // 商品图不生成文字，名称/积分全部由网页渲染，避免 AI 写错汉字。
+  {
+    id: 'shop-postcards',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一组六张敦煌壁画明信片扇形展开：飞天、九色鹿、莲花藻井、青绿山水、佛塔与供养人图案；米白卡纸、圆角、边缘干净；无任何文字、无邮编框、无标签。博物馆文创商品摄影，深色胡桃木展台，暖黄侧光，浅景深，商品居中，画面干净，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-pen',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一支敦煌主题钢笔斜放在深色展台上：深红与石青漆面笔身，九色鹿与金色云纹，黄铜笔夹与笔尖，笔帽放在旁边；无任何文字、无品牌logo、无标签。博物馆文创商品摄影，暖黄侧光，浅景深，细腻漆面与金属反光，画面干净，无人物无人手，无水印。'
+  },
+  {
+    id: 'shop-notebook',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一本墨绿色布面精装手账本，封面压印敦煌藻井莲花纹与金色细边，书签带垂出，略微翻开；无任何文字、无标题、无标签。博物馆文创商品摄影，深色展台，暖黄侧光，布面纹理清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-bookmark',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '四枚敦煌壁画主题书签错落摆放：黄铜镂空飞天、九色鹿、莲花藻井与祥云图案，金色与石青色，细流苏；无任何文字、无标签。博物馆文创商品摄影，深色展台，暖黄侧光，金属细节清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-magnet',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一枚九色鹿珐琅冰箱贴：石青、石绿、金棕珐琅，金色金属勾边，圆润小巧，放在深色展台上；无任何文字、无标签。博物馆文创商品摄影，暖黄侧光，珐琅光泽，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-tote',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一只米白色加厚帆布袋，袋身印有敦煌飞天与藻井图案（石青石绿与土红），帆布纹理与缝线清晰，自然垂放，深色展台；无任何文字、无标签。博物馆文创商品摄影，暖黄侧光，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-fan',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一把展开的竹骨折扇，绢面绘敦煌青绿山水与飞天飘带，金粉点缀，深色展台上；无任何文字、无题字、无印章、无标签。博物馆文创商品摄影，暖黄侧光，绢面与竹骨纹理清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-sachet',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一个敦煌纹样刺绣香囊：石青底布，金线绣九色鹿与祥云，朱红抽绳与流苏，鼓鼓的，放在深色展台；无任何文字、无标签。博物馆文创商品摄影，暖黄侧光，刺绣针脚清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-scarf',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一条敦煌藻井真丝丝巾平铺展开：石青、石绿、土红与金色莲花飞天纹样，桑蚕丝光泽，边缘卷边，深色展台；无任何文字、无标签。博物馆文创商品摄影，暖黄侧光，丝绸光泽与纹样清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-plush',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一只九色鹿毛绒玩偶，坐姿：米白与金棕色绒毛，石青色鹿角与祥云纹，圆润可爱的大眼睛，柔软蓬松；无任何文字、无吊牌、无标签。博物馆文创商品摄影，深色展台，暖黄侧光，绒毛质感清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-figure',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一尊敦煌飞天手办雕像：石青石绿与金色飘带，衣袂飞扬，莲座底座，约手掌高，放在深色展台；无任何文字、无标签。博物馆文创商品摄影，暖黄侧光，树脂手办细节与金箔清晰，浅景深，无人物无人手，无水印、无logo。'
+  },
+  {
+    id: 'shop-lacquer',
+    width: 1280, height: 1280, format: 'jpeg',
+    prompt: '一个黑漆描金敦煌首饰盒：方形圆角，盖面九色鹿与云纹描金，石青与朱红点缀，金色包边，盒盖微开；无任何文字、无标签。博物馆文创商品摄影，深色展台，暖黄侧光，漆面光泽，浅景深，无人物无人手，无水印、无logo。'
+  },
+
 ];
 
 export const BY_ID = Object.fromEntries(JOBS.map(j => [j.id, j]));

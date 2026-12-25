@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1312">
-<meta name="xunfo-build" content="2026-12-05 01:08">
+<meta name="xunfo-build" content="2026-12-25 21:41">
 <title>寻佛西行 · 敦煌绘境</title>
 <meta name="description" content="多视角动画视觉小说：从烽火到佛塔，替张骞走完那条西行路，为莫高窟第323窟写一行展签。">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -152,6 +152,7 @@
     </div>
     <div class="titleHint">建议佩戴耳机 · 建议全屏</div>
   </div>
+  <button id="rewardSeal" class="rewardSeal is-hidden" type="button" aria-label="藏礼" title="礼">礼</button>
 </div>
 
 <!-- 结束 -->
@@ -163,8 +164,43 @@
     <div class="endStats"><span>敦煌小识 <b id="endK">0</b>/8</span><span>绢上记录 <b id="endR">0</b>/3</span></div>
     <div class="titleBtns">
       <button id="restartBtn" class="inkBtn" type="button">重新入画</button>
+      <button id="toTitleBtn" class="inkBtn ghost" type="button">回到卷首</button>
       <button id="endMenuBtn" class="inkBtn ghost" type="button">卷目</button>
     </div>
+  </div>
+</div>
+
+
+<!-- 隐藏奖励菜单 -->
+<div id="rewardPanel" class="overlay is-hidden">
+  <div class="rewardBox">
+    <div class="mKicker">隐藏奖励 · 藏礼</div>
+    <div class="rewardPoints"><b id="rewardPoints">0</b><span>积分</span></div>
+    <div class="rewardStats">
+      <span>章节 <b id="rewardChapters">0</b>/7</span>
+      <span>场景图录 <b id="rewardCards">0</b>/31</span>
+    </div>
+    <p class="rewardHint" id="rewardHint"></p>
+    <div class="rewardBtns">
+      <button id="openShopBtn" class="inkBtn" type="button">进入积分商城</button>
+      <button id="rewardClose" class="inkBtn ghost" type="button">合上</button>
+    </div>
+  </div>
+</div>
+
+<!-- 积分兑换商城 -->
+<div id="shopOverlay" class="overlay is-hidden">
+  <div class="shopBox">
+    <div class="shopHead">
+      <div>
+        <div class="mKicker">积分兑换商城</div>
+        <h2>藏礼阁</h2>
+      </div>
+      <div class="shopBalance">积分 <b id="shopPoints">0</b></div>
+      <button id="shopClose" class="inkBtn ghost" type="button">合上</button>
+    </div>
+    <p class="shopNote">读过的场景图录越多，能换的藏礼越珍贵。每件只可兑换一次，积分只保存在本机。</p>
+    <div id="shopGrid" class="shopGrid"></div>
   </div>
 </div>
 

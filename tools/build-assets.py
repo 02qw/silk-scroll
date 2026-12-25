@@ -22,6 +22,7 @@ RULES = {
     "char-": dict(long=1000, quality=84),
     "prop-": dict(long=1000, quality=84),
     "fx-": dict(long=1100, quality=82),
+    "shop-": dict(long=1000, quality=82),
 }
 
 
@@ -54,7 +55,7 @@ def convert(path: Path) -> tuple[int, int, int]:
 def main() -> None:
     files = sorted(
         p for p in RAW.iterdir()
-        if p.suffix.lower() in (".png", ".jpg", ".jpeg") and not p.stem.startswith(("contact", "cards-", "inserts", "draft-props", "draft-sheet"))
+        if p.suffix.lower() in (".png", ".jpg", ".jpeg") and not p.stem.startswith(("contact", "cards-", "inserts", "draft-props", "draft-sheet", "shop-sheet", "prop-draft-desk", "prop-magnifier", "prop-paper-label", "prop-pen-red", "prop-seal"))
     )
     if not files:
         print("没有原图")
