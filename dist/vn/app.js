@@ -4,6 +4,7 @@ import { CARDS, SCENE_HOTSPOTS, CARD_TOTAL } from './hotspots.js';
 import { SHOP_ITEMS } from './rewards.js';
 
 const $ = (s, r = document) => r.querySelector(s);
+function clearTextSelection() { try { const sel = window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); } catch {} }
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const mobile = () => window.innerWidth <= 720;
 const url = id => `assets/vn/${id}.webp`;
@@ -228,6 +229,7 @@ function closeShop() {
 }
 
 function returnToTitle() {
+  clearTextSelection();
   closeOv($('#endScreen'));
   closeOv($('#chapterMenu'));
   closeOv($('#rewardPanel'));
@@ -433,6 +435,7 @@ function updateMissionTag() {
   $('b', tag).textContent = state.flags.missionText || '联络大月氏';
 }
 function showEnd() {
+  clearTextSelection();
   awardChapter(CHAPTERS[state.chapter]?.id);
   markEnded();
   state.ended = true;
@@ -601,6 +604,7 @@ function jumpTo(chapterIndex) {
 }
 
 function beginStory(mode) {
+  clearTextSelection();
   const save = mode === 'resume' ? readSave() : null;
   $('#titleScreen').classList.add('fade');
   setTimeout(() => $('#titleScreen').classList.add('is-hidden'), 950);
@@ -758,6 +762,7 @@ function advance() {
   if (opens()) return;
   if (!$('#choices').classList.contains('is-hidden')) return;
   if (state.typing) { completeLine(); return; }
+  clearTextSelection();
   playNext();
 }
 
@@ -983,6 +988,16 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// 游戏中双击/连点不触发浏览器选字；仅创作题记与来源允许选中复制
+document.addEventListener('selectstart', e => {
+  const el = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+  if (el && el.closest && el.closest('#aboutPanel .aboutInner p, #aboutPanel .src, input, textarea, [contenteditable="true"]')) return;
+  e.preventDefault();
+});
+document.addEventListener('dragstart', e => {
+  if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+});
+
 // ── 交互绑定 ──────────────────────────────────────────
 document.addEventListener('click', e => {
   if (e.target.closest('button,a,input,.overlay,.drawer,#titleScreen')) return;
@@ -994,7 +1009,7 @@ document.addEventListener('keydown', e => {
     if ($('#archive').classList.contains('open')) { $('#archive').classList.remove('open'); return; }
     if ($('#codex').classList.contains('open')) { $('#codex').classList.remove('open'); return; }
     if (!$('#chapterMenu').classList.contains('is-hidden')) { closeOv($('#chapterMenu')); return; }
-    if (!$('#aboutPanel').classList.contains('is-hidden')) { closeOv($('#aboutPanel')); return; }
+    if (!$('#aboutPanel').classList.contains('is-hidden')) { closeOv($('#aboutPanel')); clearTextSelection(); return; }
     return;
   }
   if ([' ', 'Enter', 'ArrowRight', 'ArrowDown'].includes(e.key)) {
@@ -1028,7 +1043,7 @@ $('#missionNext').onclick = () => { closeOv($('#missionCard')); playNext(); };
 $('#labelNext').onclick = () => { closeOv($('#labelPanel')); playNext(); };
 $('#resumeBtn').onclick = () => beginStory('resume');
 $('#aboutBtn').onclick = () => openOv($('#aboutPanel'));
-$('#aboutClose').onclick = () => closeOv($('#aboutPanel'));
+$('#aboutClose').onclick = () => { closeOv($('#aboutPanel')); clearTextSelection(); };
 $('#menuBtn').onclick = () => { renderMenu(); openOv($('#chapterMenu')); };
 $('#menuBtnTop').onclick = () => { renderMenu(); openOv($('#chapterMenu')); };
 $('#menuClose').onclick = () => closeOv($('#chapterMenu'));

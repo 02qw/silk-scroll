@@ -1048,3 +1048,20 @@ body.modal #grain{opacity:.03}
 .shopGrid{align-content:start}
 .shopGrid{grid-auto-rows:max-content}
 .shopItem{min-height:max-content}
+
+/* ── 防误选：游戏界面禁用原生选中，创作题记与来源保留可复制 ───── */
+html,body{
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+img{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none}
+#aboutPanel .aboutInner p,#aboutPanel .src,input,textarea,[contenteditable="true"]{
+  -webkit-user-select:text;user-select:text;
+}
+#aboutPanel .aboutInner p,#aboutPanel .src{-webkit-touch-callout:default}
+#aboutPanel .aboutInner p::selection,#aboutPanel .src::selection{
+  background:rgba(201,162,92,.35);color:inherit;
+}
+#stageUI ::selection,#topbar ::selection,#titleScreen ::selection,
+.overlay:not(#aboutPanel) ::selection,.drawer ::selection{background:transparent;color:inherit}
